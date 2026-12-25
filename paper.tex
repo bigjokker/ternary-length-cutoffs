@@ -1,0 +1,1998 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\setlength{\parskip}{0pt plus 0.2pt}
+\clubpenalty=6500
+\widowpenalty=6500
+\displaywidowpenalty=5000
+\raggedbottom
+\hypersetup{pdftitle={Sharp length cutoffs for ternary lattices},pdfauthor={bigjokker}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{N}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\Lst}{\Lambda}
+\newcommand{\form}[6]{(#1,#2,#3\mid #4,#5,#6)}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\numberwithin{table}{section}
+\setlength{\emergencystretch}{1.5em}
+\linespread{1.04}
+\begin{document}
+\makeatletter
+\def\@oddhead{\footnotesize Sharp length cutoffs for ternary lattices\hfil bigjokker\qquad\thepage}
+\let\@evenhead\@oddhead
+\let\@oddfoot\@empty
+\let\@evenfoot\@empty
+\makeatother
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries Sharp length cutoffs for ternary lattices\par}
+\medskip
+{\large bigjokker}\\[2pt]
+{\small Version 1.0.0 \quad$\cdot$\quad 25 December 2026 \quad$\cdot$\quad Computer-assisted research preprint}
+\end{center}
+
+\begin{abstract}
+\noindent
+Let $L$ be a positive definite real lattice of rank three with successive squared minima $a\le b\le c$.
+How much of its list of squared vector lengths, counted with multiplicity, determines $L$ up to isometry?
+Schiemann gave the cutoffs $7c/2$ and, for lattices of equal covolume, $3c$. We give explicit families
+showing that both constants are sharp and reprove the upper bounds by an exact finite computation.
+In Lin's radius normalization the supremum is $\sqrt{7/2}$. With covolume given it is $\sqrt3$.
+Neither supremum is attained.
+
+A shorter list can still leave very few choices. Through $3c$ the only ambiguity is a reversal of three
+weights around a triangle. Through $c+2b$ we list every nonisometric pair. Even strictly below $a+b+c$,
+each lattice has at most one partner, using the smaller cutoff when the two differ.
+We determine the sharp linear rules in the three minima for four conclusions, treating both endpoint
+conventions. With covolume given we classify all ambiguities below $a+b+c$ and obtain the sharp
+multiplier $11/10$ of that cutoff for uniqueness. A Python program using only the standard library
+regenerates and checks the finite certificate.
+\end{abstract}
+
+\section{A length question}\label{sec:intro}
+
+\begin{example}\label{ex:opening}
+Consider the two ternary forms
+\[
+ f=6x^2+7y^2+9z^2+2xy+xz+4yz,\qquad g=6x^2+7y^2+9z^2+xy+4xz-yz .
+\]
+Both are positive definite with Gram determinant $1381/4$, and both have successive squared minima $6,7,9$.
+Each has exactly two vectors at each of the values
+\[
+ 6,\ 7,\ 9,\ 11,\ 12,\ 14,\ 15,\ 16,\ 17,\ 19,\ 20
+\]
+and no other nonzero value below $23$. At $23$ the form $f$ takes the value on $\pm(1,-1,-1)$, while $g$ does not
+take it at all. So the two lattices have the same squared lengths, with the same multiplicities and the same
+covolume, strictly below $23$, but not through $23$. Here $a+b+c=22$ and $c+2b=23$. A reader can confirm all of
+this with pencil and paper: every vector of either form with value at most $23$ lies in the box $[-2,2]^3$
+(Remark~\ref{rem:box}).
+\end{example}
+
+The example sits exactly at a boundary studied below. The two lattices agree through $a+b+c$, so even with the
+covolume known, a closed prefix through $a+b+c$ leaves ambiguity (Corollary~\ref{cor:endpoints}).
+They agree below $c+2b$ but not through it, so the closed list of pairs through $c+2b$ in Theorem~\ref{thm:J} does
+not contain them, while an open list below $c+2b$ would (Remark~\ref{rem:openJ}). Neither fact affects the number
+of classes: at most two classes share such a prefix (Theorem~\ref{thm:K}).
+
+\subsection{Conventions}\label{sec:conv}
+We work with positive definite real lattices of rank three. In a basis with Gram matrix $G$ the
+\emph{list} $\Lst(L)$ is the multiset of $x^{t}Gx$ for $x\in\Z^3\setminus\{0\}$. The successive
+squared minima are the least values at which the vectors so far span dimensions $1,2,3$ respectively.
+A signed count includes both $v$ and $-v$. A line count includes each antipodal pair $\{\pm v\}$ once.
+A lattice line $\Z v_0$ includes all multiples of a primitive vector. We use squared lengths throughout,
+except that \emph{radius} and $\lambda_i$ refer to ordinary lengths.
+
+For lattices $L,M$ let $\Delta(L,M)$ be the least value at which the multiplicities in $\Lst(L)$ and $\Lst(M)$
+differ ($\infty$ if there is none). The lists \emph{agree through} $T$ if $\Delta>T$ (a \emph{closed} prefix,
+including the value $T$ and the absence of all other values up to $T$) and \emph{agree below} $T$ if $\Delta\ge T$
+(an \emph{open} prefix). Isometry means $\GL_3(\Z)$-equivalence of Gram matrices, and a \emph{class} is an
+isometry class. \emph{Covolume given} means that the two Gram determinants are equal. Competitors have rank
+three; lower ranks are treated separately (Remark~\ref{rem:rank}).
+
+We write $a\le b\le c$ for the successive squared minima, $p=b-a$, $q=c-b$, and
+\[
+ K=a+b+c=3a+2p+q,\qquad J=c+2b=K+p .
+\]
+A cutoff computed from minima needs a \emph{reference}. When one lattice $L_0$ is given and its prefix is
+measured, $L_0$ uses its own cutoff, for example $K(L_0)$. When two lattices are compared without a
+distinguished member, we use the smaller of their two cutoffs; for instance the graph of
+Theorem~\ref{thm:K} joins $L$ and $M$ when they agree below $\min\{K(L),K(M)\}$. Agreement through $c$ already
+recovers $a$ and $b$ (Section~\ref{sec:hyp}), but nothing about the competitor's third minimum may be assumed
+from agreement through the reference's $c$.
+
+Forms use the additive convention
+\[
+ \form abcwvu=ax^2+by^2+cz^2+wxy+vxz+uyz ,
+\]
+with Gram matrix having $a,b,c$ on the diagonal and $w/2,v/2,u/2$ off it, and
+\begin{equation}\label{eq:det}
+ 4\det=4abc+wvu-au^2-bv^2-cw^2 .
+\end{equation}
+
+\begin{remark}\label{rem:box}
+For a positive definite Gram matrix $G$, every integral vector of value at most $T$ satisfies
+$x_i^2\le T\,(G^{-1})_{ii}$, by the Cauchy--Schwarz inequality for the inner product $G$. This gives the finite boxes used in the examples.
+\end{remark}
+
+\subsection{Results}\label{sec:results}
+Each row of Table~\ref{tab:summary} applies to a reference lattice with the indicated minima.
+For a comparison of two classes we use the smaller cutoff.
+\begin{table}[!ht]
+\centering\small
+\caption{What a length prefix determines.}\label{tab:summary}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Cutoff & Input & Conclusion & Where\\\midrule
+$7c/2$ & closed & isometry, sharp constant & Thm~\ref{thm:uniform}\\
+$3c$ & closed, volume & isometry, sharp constant & Thm~\ref{thm:uniform}\\
+$3c$ & closed & only triangle reversals remain & Thm~\ref{thm:3c}\\
+$c+2b$ & closed & all ambiguous pairs listed & Thm~\ref{thm:J}\\
+$a+b+c$ & open & at most one partner per class & Thm~\ref{thm:K}\\
+$\alpha a+\beta b+\gamma c$ & either & four sharp coefficient regions & Thm~\ref{thm:regions}\\
+$a+b+c$ & open, volume & three pencils and two rays & Thm~\ref{thm:volume}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\begin{theorem}[Uniform constants]\label{thm:uniform}
+Let $L$ have third squared minimum $c$ and let $M$ be any lattice.
+\begin{enumerate}
+\item If $\Lst(L)$ and $\Lst(M)$ agree through $7c/2$, then $L\cong M$. If in addition $\det L=\det M$, agreement
+through $3c$ suffices.
+\item Neither constant can be lowered. For every integer $n\ge 20$ the forms
+\[
+ \form{2n-1}{2n}{2n+1}{-n-1}{-n+2}{-n-1},\qquad \form{2n-1}{2n}{2n+1}{-n+1}{-n-2}{-n+1}
+\]
+have $c=2n+1$, Gram determinants differing by one, and $\Delta=7n-4$. For every integer $m\ge 33$ the forms
+\[
+ \form m{m+3}{m+8}{-10}{-1}{-12},\qquad \form m{m+3}{m+8}{-4}{-15}{-2}
+\]
+have equal determinants, $c=m+8$ and $\Delta=3m-12$. Doubling all entries gives even integral examples.
+\item For every nonisometric pair $\Delta<7c/2$ with $c$ the smaller third squared minimum.
+The identification radius of every lattice is strictly smaller than $\sqrt{7/2}$ times its third
+successive minimum radius, and the supremum of the ratio is $\sqrt{7/2}$. If competitors must have
+the same covolume, the analogous strict bound and supremum use $\sqrt3$.
+\end{enumerate}
+\end{theorem}
+
+The cutoffs in (1) are due to Schiemann \cite[Theorems 4.4 and 4.5]{S}. His bounds are minima of finitely many
+linear expressions in the successive squared minima. The terms depending only on $s_3=c$ are $7s_3/2$
+and $3s_3$. The remark after \cite[Theorem 4.4]{S} describes $7s_3/2$ as optimal among bounds in
+$s_3$ alone. Before \cite[Theorem 4.5]{S} Schiemann describes his treatment of the determinant conditions
+as heuristic. Our proof of (1) is independent of these results.
+
+Lin \cite[Definition 2.2]{L} uses ordinary lengths. Let $\rho_{\mathrm{id}}(L)$ be the infimum of radii
+$R$ for which the list through $R^2$ identifies $L$ among all rank-three lattices. Write
+$\rho_{\mathrm{vol}}(L)$ for the corresponding infimum when the competitor must have the same covolume.
+Lin's constant $C_3^*=\sup_L\rho_{\mathrm{id}}(L)/\lambda_3(L)$ uses the first convention.
+He proved the lower bound $\sqrt3$ with pairs of unequal covolume, deduced the upper bound $\sqrt{7/2}$
+from \cite[Theorem 4.4]{S} and left the value open, suggesting $\sqrt3$ as a target
+\cite[Theorem 6.1 and Remark 6.2]{L}. Our first family gives the matching lower bound $\sqrt{7/2}$
+by hand. The assertion that no individual lattice attains this value uses the finite certificate.
+The infimum in the definition of a radius can obscure endpoint behaviour, so we state both conventions
+for our linear rules. We make no claim of priority.
+
+\begin{theorem}[Through $3c$]\label{thm:3c}
+Let $L,M$ be nonisometric, let $c$ be the smaller of their third squared minima, and suppose their lists agree
+through $3c$. Then $L$ and $M$ have the same successive squared minima $a<b<c$, and in suitable bases they are
+\begin{equation}\label{eq:cycle}
+ Q_\pm=\form abc{-(h\pm p)}{-(h\mp(p+q))}{-(h\pm q)}
+\end{equation}
+with
+\begin{equation}\label{eq:range3c}
+ p,q>0,\qquad 3p+4q<h<(3a-p-3q)/5 .
+\end{equation}
+Their first discrepancy is
+\begin{equation}\label{eq:delta}
+ \Delta=\min\{3a+h-q,\ 6a+2p-5h\},
+\end{equation}
+where $Q_-$ has more vectors, and $\det Q_+-\det Q_-=pq(p+q)/2$. Conversely every pair \eqref{eq:cycle} in the
+range \eqref{eq:range3c} agrees through $3c$. In particular a prefix through $3c$ of a given lattice is shared by
+at most two classes, and if $a=b$ or $b=c$ it determines the lattice.
+\end{theorem}
+
+The pair \eqref{eq:cycle} has the same diagonal; the off-diagonal weights around the triangle of coordinate
+directions are reversed (Section~\ref{sec:cycle}). For a given lattice with $a<b<c$ this gives the closed threshold
+\begin{equation}\label{eq:individual}
+ \max\{3c,\ (19a+7b-5c)/6\},
+\end{equation}
+which depends only on the minima. Its second term exceeds $3c$ exactly when $3a>16p+23q$; then it is attained for
+that triple by the triangle reversal with $h=(a+b+c)/6$ (Corollary~\ref{cor:individual}). Other lattices with the
+same minima may be identified earlier.
+
+\begin{theorem}[Through $c+2b$]\label{thm:J}
+Let $L,M$ be nonisometric and take $a,b,c$ from a member with the smaller third squared minimum. If their lists
+agree through $J=c+2b$, then both have first two squared minima $a,b$, and up to integral changes of basis and
+interchange the pair is one of the following.
+\begin{enumerate}
+\item A triangle reversal \eqref{eq:cycle} with $p,q>0$ and $3p+2q<h<(3a-p-q)/5$; its first discrepancy is
+\eqref{eq:delta}.
+\item A point $sU+tV$ with $s>t>0$ of one of the three equal-covolume pencils $(U_1,V_1)$, $(U_2,V_2)$,
+$(U_2,V_3)$ of Table~\ref{tab:volume}; there $\Delta=J+s-t$.
+\item One of four isolated pairs, up to common scale, with unequal third minima (Table~\ref{tab:isolated}).
+\end{enumerate}
+Conversely every listed pair agrees through $J$. A prefix through $J$ of a given lattice is shared by at most two
+classes.
+\end{theorem}
+
+\begin{remark}\label{rem:openJ}
+The endpoint matters. On the same pencils the points with $s=t>0$ have $\Delta=J$ exactly; Example~\ref{ex:opening}
+is $U_2+V_3$. They agree below $J$ but not through $J$, so a list of pairs for the open prefix below $J$ is longer
+than the list in Theorem~\ref{thm:J}. The literal witness $j$ of Table~\ref{tab:witnesses} is another such pair, with
+unequal third minima. When the range is nonempty, the same holds for the endpoints $h=3p+2q$ and $h=(3a-p-q)/5$ in Theorem~\ref{thm:J}. Even so, at most two classes share an open prefix below $J$, by Theorem~\ref{thm:K}, since
+$K\le J$.
+\end{remark}
+
+\begin{theorem}[Below $a+b+c$]\label{thm:K}
+\begin{enumerate}
+\item If two nonisometric lattices agree below the smaller of their two values of $K=a+b+c$, they have the same
+first two squared minima.
+\item Join two distinct classes by an edge when their lists agree below the smaller of their two values of $K$.
+Every class has at most one neighbour. In particular an open prefix below $K(L_0)$ of a given lattice $L_0$ is
+shared by at most two classes, and no lattice of rank one or two shares it.
+\item For every linear rule $T=\alpha a+\beta b+\gamma c$ that guarantees at most two classes, for open or for
+closed input, $T\ge K$ for all $a\le b\le c$.
+\end{enumerate}
+\end{theorem}
+
+Agreement below a fixed threshold is transitive. With the smaller of two cutoffs the threshold
+can change at every comparison. Proposition~\ref{lf:equiv} explains why the degree bound is
+equivalent to a statement quantified over all reference lattices.
+Remark~\ref{rem:transitive} illustrates the role of the reference.
+
+\begin{theorem}[Sharp linear rules]\label{thm:regions}
+Write a linear cutoff as $T=\alpha a+\beta b+\gamma c=Aa+Bp+Cq$, so $(A,B,C)=(\alpha+\beta+\gamma,\beta+\gamma,\gamma)$.
+Consider the inequalities
+\[
+\begin{array}{lll}
+ a_0:\ A\ge 3, & b_0:\ B\ge 2, & c_0:\ C\ge 1,\\
+ a_1:\ 2A\ge 7, & v:\ 3A+C\ge 11, & i:\ 10A+7B+4C\ge 57,\\
+ j:\ 6A+5B+2C\ge 35, & k:\ 24A+3B+18C\ge 109, & r:\ 23A+3C\ge 78,\\
+ s:\ 16A+3B\ge 57 . & &
+\end{array}
+\]
+For each conclusion below, the rule has the property for every lattice exactly when the listed conditions
+hold. The target prefix in the last row is always closed.
+\begin{center}\small
+\begin{tabular}{lll}\toprule
+Conclusion & Closed input & Additional for open input\\\midrule
+at most two classes & $a_0,b_0,c_0$ & none\\
+isometry, covolume given & $a_0,b_0,c_0,v$ & none\\
+isometry & $a_1,b_0,c_0,i$ & $i$ and $j$ strict\\
+agreement through $3c$ & $a_0,b_0,c_0,v,i,j,k,r,s$ & $i,j,k$ strict and $r$ or $s$ strict\\\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+Every region in Theorem~\ref{thm:regions} lies in $T\ge K$, and the regions differ: knowing the covolume adds
+only $v$; isometry without it needs $a_1$ and $i$; and forcing the whole prefix through $3c$ needs all of
+$v,i,j,k,r,s$. Corollary~\ref{cor:twomin} recovers the sharp rules in $b,c$ alone, and Corollary~\ref{cor:envelopes}
+gives the least envelopes.
+
+\begin{theorem}[Equal covolume below $a+b+c$]\label{thm:volume}
+Let $L,M$ be nonisometric with equal determinants, take $c$ the smaller third squared minimum, and suppose they
+agree below $K=a+b+c$. Up to changes of basis and interchange the pair is one of the five families of
+Table~\ref{tab:volume} with the first differences shown there. For agreement through $K$ keep only $s>0$ on the
+pencils and the family $tX$.
+\end{theorem}
+
+\begin{corollary}[Known covolume at the reference cutoff]\label{cor:endpoints}
+Fix $a>0$ and $p,q\ge0$. Some nonisometric pair of equal covolume, one member of which has squared minima
+$a,a+p,a+p+q$, agrees through that member's $K$ exactly in the following cases; the excess $\Delta-K$ is then
+determined by $(a,p,q)$.
+\begin{center}\small
+\begin{tabular}{lll}\toprule
+Condition & $\Delta-K$ & Pair\\\midrule
+$q>p>0,\ 3a=7q+2p$ & $(q-p)/3$ & $\frac{q-p}3U_1+pV_1$\\
+$q>p>0,\ a=3q+2p$ & $q-p$ & $(q-p)U_2+pV_2$\\
+$q>p>0,\ a=3q$ & $q-p$ & $(q-p)U_2+pV_3$\\
+$(a,p,q)=t(8,5,2),\ t>0$ & $t$ & $tX$\\\bottomrule
+\end{tabular}
+\end{center}
+For these triples $K+(\Delta-K)$ is exactly the closed threshold, with covolume given, of both members of the pair.
+For the open prefix below $K$ add the triples that are positive multiples of $(3,1,1)$, $(5,1,1)$ or $(5,6,3)$.
+\end{corollary}
+
+A short rule valid without testing the conditions in the table is to use the open prefix below $11K/10$
+with the covolume. The factor $11/10$ is best possible even for closed input
+(Section~\ref{sec:volume}).
+
+\paragraph{Reading guide.}
+For the two sharp examples go directly to Section~\ref{sec:families}.
+Section~\ref{sec:hyp} explains the finite proof. The triangle reversal is worked out in
+Section~\ref{sec:cycle}, the comparison of different bases in Section~\ref{sec:join}, and the
+parameter lists in Sections~\ref{sec:regions} and~\ref{sec:volume}.
+Section~\ref{sec:check} gives commands and a proof checklist. The appendices give the detailed arguments.
+
+\section{The hypotheses of the finite proof}\label{sec:hyp}
+
+Theorems~\ref{thm:uniform}(3), \ref{thm:3c}, \ref{thm:J}, \ref{thm:K}, \ref{thm:regions} and \ref{thm:volume}
+rest on one finite certificate. This section states what the computation assumes and what it checks; the
+analytic steps are proved in Appendix~\ref{app:analytic}. The lower bounds in Theorem~\ref{thm:uniform}(2), the
+algebra of the triangle reversal (Section~\ref{sec:cycle}) and the examples use hand arguments or small explicit enumerations.
+
+\subsection{Reduction to two forms in one basis}\label{sec:reduction}
+Let $L,M$ agree through $c$, where $c$ is the smaller of their third squared minima. Both lists then have the
+same least value $a$. Deleting from each list the entire lattice line of one shortest vector (all its multiples)
+leaves the same least value $b$ on both sides, so the first two squared minima agree.
+
+In each lattice choose shortest independent vectors successively. They form a basis: otherwise rounding the
+coordinates of a further lattice vector independently to adjacent integers would produce a lattice vector
+outside the span of the earlier basis vectors and shorter than the last one chosen
+(Lemma~\ref{op:greedy}; ties are allowed). In such bases, after sign changes and with the smaller third minimum
+first, the two forms are
+\begin{equation}\label{eq:pair}
+ f=\form abc{w}{v}{\epsilon u},\qquad g=\form abd{W}{V}{\eta U},\qquad c\le d,\quad \epsilon,\eta\in\{\pm1\},
+\end{equation}
+with unsigned entries satisfying
+\begin{equation}\label{eq:reduced}
+ 0\le w,v,W,V\le a,\qquad 0\le u,U\le b,
+\end{equation}
+and, for a negative sign, $w+v+u\le a+b$ (respectively $W+V+U\le a+b$). These conditions are necessary for a
+successively shortest basis. Conversely every point of \eqref{eq:reduced} with $0<a\le b\le c$ and the sign
+condition is positive definite and a reduced presentation with successive minima $a,b,c$
+(Lemma~\ref{op:tests}).
+
+\subsection{Eleven starting cones}\label{sec:starts}
+In the $xy$ plane, after removing the two axes, the least value is $a+b-w$ for $f$ and $a+b-W$ for $g$. If $w=W$
+the two planes agree. Otherwise the smaller plane value would be a discrepancy if it were below $c$.
+Lemma~\ref{op:plane} gives three cases, covered by the following closed conditions.
+\[
+\begin{array}{cl}
+0 & c=d,\ w=W,\\
+1 & c=d,\ w\ge W,\ c\le a+b,\\
+2 & c=a+b-W,\ W\ge w .
+\end{array}
+\]
+In cone $0$ the two signs may be ordered, since interchanging $f$ and $g$ preserves cone $0$ and exchanges the
+sign patterns $-+$ and $+-$; this leaves three patterns, and cones $1$ and $2$ take all four. These
+eleven \emph{starts} are \emph{overcovers}: they contain every genuine pair, together with points that are not
+pairs of the required kind; in start $1$ these form a set of full dimension, since genuine pairs there satisfy
+the stronger inequality $c\le a+b-w$ (Remark~\ref{op:overcover}). An overcover is harmless for an exclusion argument,
+since a point that is not a genuine pair only adds work. It would be wrong to read a point of a start as an
+example; every example in this paper is checked directly.
+
+\subsection{Finitely many lines}\label{sec:lines}
+Remove the common $x$ axis and take one vector from each antipodal pair. At each branch node
+it suffices to locate the first surviving level, whose upper bound is
+\[
+ H=\min(3c,\ c+3b),
+\]
+which is at least $J$ and $K$. Only the lines $\{x e_1+y e_2+z e_3: x\in\Z\}$ with
+\[
+ z=0,\ y\in\{1,2,3\}\qquad\text{or}\qquad z\in\{1,2\},\ |y|\le 4
+\]
+can contain such vectors: the projection of the third basis vector to the first two dimensions has squared norm
+at most $(a+b)/4$, so $z\ge3$ is too costly; the rows with $z=0$ and $|y|\ge4$ cancel in start $0$, where
+$w=W$, and are too costly in the other starts; and the rows with $z\in\{1,2\}$, $|y|\ge5$ are too costly by
+completing the square (Lemma~\ref{op:omit}). On each remaining line the cost is $a x^2+Lx+B$ with $|L|\le 6a$. Whole lines that
+agree on both sides after an integral translation $x\mapsto\pm x+t$ are cancelled; on the others the computation
+counts $-5\le x\le 5$ and checks that the two endpoints dominate a retained value, so that no omitted point can
+come first. This endpoint test cannot be dropped: in $x^2+100y^2+101z^2$ some vectors below $H$ have $|x|=12$ and
+$|x|=14$.
+
+\subsection{The certificate}\label{sec:tree}
+Coordinates are $(a,b,c,d,w,v,u,W,V,U)$. Every node of the computation is a pointed rational cone, stored by its
+primitive extreme rays, and every cost on the finitely many lines is a linear function evaluated on the rays (its
+\emph{profile}). Equal profiles mean equality on the whole cone, and coordinatewise comparison gives weak
+comparison everywhere on it. At a node with surviving lines the computation keeps the minimal profiles of each
+sign of the count difference and, if the least value must be matched, cuts the cone by every possible equality
+between a positive and a negative minimal profile together with all weak inequalities making it least. This cut
+is forced: at the least measured level the signed differences sum to zero, so both signs occur there, and each
+profile at that level dominates a minimal profile of its own sign with the same value. Cancelled lines are
+cancelled with all their far-out points. The span
+of each child has smaller dimension, so the process ends. A leaf is closed by one integral change of basis of
+determinant $\pm1$ identifying the two forms on all rays, or by the identities of the triangle reversal.
+
+\begin{table}[!ht]
+\centering\small
+\caption{The certificate tree. Cut nodes are branch nodes; ``choices'' counts the pairs of minimal profiles
+tested in the cuts before feasibility.}\label{tab:tree}
+\begin{tabular}{ccrrrrr}\toprule
+Start & Signs & Nodes & Cut nodes & Isometry & Cycle & Choices\\\midrule
+0 & $++$ &72&29&43&0&92\\
+0 & $+-$ &129&57&72&0&175\\
+0 & $--$ &61&32&29&0&83\\
+1 & $++$ &1297&608&689&0&1972\\
+1 & $+-$ &1330&832&498&0&2248\\
+1 & $-+$ &1754&1166&588&0&3030\\
+1 & $--$ &1183&666&506&11&1780\\
+2 & $++$ &2465&1646&819&0&4950\\
+2 & $+-$ &2352&1955&397&0&5436\\
+2 & $-+$ &1899&1535&364&0&4107\\
+2 & $--$ &1862&1335&527&0&3818\\\midrule
+& Total &14{,}404&9{,}861&4{,}532&11&27{,}691\\\bottomrule
+\end{tabular}
+\end{table}
+
+The $22{,}583$ links are those with $a>0$ somewhere. Several paths can reach the same node.
+The eleven cycle leaves describe overlapping sectors. The crucial ordering is
+\[
+             K\le J\le H=\min(3c,c+3b)\le 3c .
+\]
+For comparison through $3c$ every branch minimum is measured. At $J$ or $K$ we follow a cut only
+when the minimum is measured, using the endpoint convention in force (Sections~\ref{sec:Jproof}
+and~\ref{sec:Kproof}).
+
+\subsection{What a reader must check by hand}\label{sec:byhand}
+The computation uses exact arithmetic. Section~\ref{sec:check} describes a standard-library program
+that regenerates the tree from the inequalities of Sections~\ref{sec:reduction} and \ref{sec:starts} and checks
+the finite calculations. A successful comparison with a stored digest would show only agreement with that file, not that the
+right cases were generated; the program therefore rebuilds the starting cones from their definitions and checks
+explicit pairs against them (Section~\ref{sec:check}). The following inputs are mathematical and are proved in
+Appendix~\ref{app:analytic}: that greedy bases are bases and the reduced inequalities characterize them
+(Lemmas~\ref{op:greedy} and \ref{op:tests}); the omission bounds of Section~\ref{sec:lines}
+(Lemma~\ref{op:omit}); the cycle calculation (Section~\ref{sec:cycle}); and the elementary bound on changes
+of reduced basis (Lemma~\ref{lem:columns}).
+
+\begin{remark}\label{rem:rank}
+No lattice of rank one or two agrees below the reference lattice's $K$.
+Otherwise adjoin orthogonal generators of squared length greater than $K$ until the rank is three.
+Varying their lengths gives infinitely many ternary classes with the same open prefix,
+contradicting Theorem~\ref{thm:K}(2) for ternary competitors. The restriction on rank is essential.
+Adjoining a sufficiently long orthogonal generator to the reference itself gives a rank-four
+competitor for any prescribed finite prefix.
+\end{remark}
+\section{The uniform constants}\label{sec:uniform}
+
+\subsection{Two families checked by hand}\label{sec:families}
+\paragraph{Without a volume.}
+Put $Q_0=\form222{-1}{-1}{-1}$. For $n\ge 20$ the two forms of Theorem~\ref{thm:uniform}(2) are $nQ_0+P$ and
+$nQ_0+P'$ with
+\[
+ P=\form{-1}01{-1}2{-1},\qquad P'=\form{-1}01{1}{-2}{1}.
+\]
+By \eqref{eq:det} their fourfold determinants differ by $4$. The smallest eigenvalue of $Q_0$ is $1$ and its
+largest is $5/2$, so $Q_0(x)\ge x_1^2+x_2^2+x_3^2$, while $|P(x)|,|P'(x)|\le\tfrac52(x_1^2+x_2^2+x_3^2)$. If
+$Q_0(x)\ge8$, both forms are at least $(n-\tfrac52)\cdot 8>7n-4$. The nonzero vectors with $Q_0\le7$
+lie in $[-2,2]^3$ and give just the levels $2,3,5,7$. The table lists, once per antipodal pair, the offsets
+$P$ and $P'$ at each level; the forms take the values $nQ_0+\text{offset}$.
+\[
+\begin{array}{c|l|l}
+ Q_0 & P & P'\\\hline
+ 2&-1,0,1&-1,0,1\\
+ 3&-2,0,0,2&-2,0,0,2\\
+ 5&-2,0,2&-2,0,2\\
+ 7&-2,-2,-2,-2,4,4&-4,-4,2,2,2,2
+\end{array}
+\]
+The level $Q_0=7$ consists of the three mixed-sign triples of ones and the three permutations of $(2,1,1)$. For
+$n\ge20$ the levels do not overlap, so the two lists agree below $7n-4$, where the second form has four vectors and
+the first none. The axes give the successive minima $2n-1,2n,2n+1$. Hence $\Delta=7n-4$ and
+$\Delta/c=(7n-4)/(2n+1)\to7/2$. In the notation \eqref{eq:cycle} this pair is the triangle reversal with
+$a=2n-1$, $p=q=1$ and $h=n=(a+b+c)/6$, the extremal case of Corollary~\ref{cor:individual}; both terms of
+\eqref{eq:delta} equal $7n-4$.
+
+\paragraph{With a volume.}
+For $m\ge33$ both forms $\form m{m+3}{m+8}{-10}{-1}{-12}$ and $\form m{m+3}{m+8}{-4}{-15}{-2}$ have fourfold
+determinant $4m(m+3)(m+8)-245m-923$, by \eqref{eq:det}. Both dominate $(m-11)(x_1^2+x_2^2+x_3^2)$, so vectors with
+$x_1^2+x_2^2+x_3^2\ge4$ cost more than $3m-12$. The axes give the minima $m,m+3,m+8$. Vectors with two entries
+of absolute value one and a zero take the values $2m+d$ with $d\in\{-7,-1,7,9,13,23\}$ on both sides. Triples of
+ones with arbitrary signs cost at least $3m-12$ on the first side, attained at $\pm(1,1,1)$, and at least $3m-10$
+on the second. Hence $\Delta=3m-12$ and $\Delta/c\to3$.
+
+Multiplying all entries by two gives even integral Gram matrices and changes no ratio. These two families prove
+Theorem~\ref{thm:uniform}(2).
+
+\subsection{The upper bounds}\label{sec:upper}
+Let $L,M$ be nonisometric and take $c$ to be the smaller third squared minimum. If $\Delta\le3c$,
+then $\Delta<7c/2$. If $\Delta>3c$, Theorem~\ref{thm:3c} gives a triangle reversal with unequal
+determinants. Bounding the minimum in \eqref{eq:delta} by a weighted average gives
+\begin{equation}\label{eq:average}
+ \Delta\le\frac{5(3a+h-q)+(6a+2p-5h)}6=\frac{19a+7b-5c}6=\frac72c-\frac{19p+26q}6<\frac72c .
+\end{equation}
+Thus equal determinants imply $\Delta\le 3c$. This proves Theorem~\ref{thm:uniform}(1).
+
+\paragraph{The two suprema.}
+Fix $L$ and now write $c$ for its own third squared minimum. In each convention the square
+of the identification radius is the supremum of $\Delta(L,M)$ over eligible nonisometric
+competitors. Indeed a closed prefix through $T$ distinguishes $L$ from $M$ exactly when
+$T\ge\Delta(L,M)$. By Theorem~\ref{thm:3c} there is at most one class with $\Delta>3c$,
+and then the two third minima agree. Thus $\rho_{\mathrm{id}}(L)^2<7c/2$.
+For either member of the first family the square is exactly $7n-4$, since the partner
+attains that value and $7n-4>3c$. It follows that $C_3^*=\sqrt{7/2}$.
+Along any sequence of pairs with $\Delta/c\to7/2$, \eqref{eq:average} gives
+$p/c,q/c\to0$ and \eqref{eq:delta} forces $h/c\to1/2$. After division by $c$ both
+forms in the indicated bases converge to $\form111{-1/2}{-1/2}{-1/2}$.
+
+For equal covolume, we show that $\rho_{\mathrm{vol}}(L)^2<3c$ for each $L$.
+When $K(L)<3c$, there is at most one other class agreeing through $K(L)$
+by Theorem~\ref{thm:K}. On each of the exceptional shapes of
+Corollary~\ref{cor:endpoints} the displayed discrepancy is strictly less than $3c$,
+as is seen directly from Table~\ref{tab:volume}.
+
+It remains to exclude a supremum approached from below for a fixed $L$ with $a=b=c$.
+Scale these minima to $1$. No nonisometric competitor of equal covolume agrees below
+$K=3$, by Corollary~\ref{cor:endpoints}. Only finitely many can even agree through
+$17/6$. To see this, any such competitor has first two squared minima $1,1$, so in
+a greedy basis the leading two-by-two Gram determinant is at least $3/4$.
+The third basis vector has projection of squared length at most $1/2$ on this plane
+by Lemma~\ref{op:tests}. Its squared length $d$ therefore satisfies
+\[
+ \tfrac34(d-\tfrac12)\le\det G_M=\det G_L\le 1
+ \quad\Longrightarrow\quad d\le 11/6 .
+\]
+The three diagonal entries and, for each pair $i,j$, the smaller of the values on
+$e_i\pm e_j$ are all at most $1+d\le17/6$. They belong to a fixed finite list
+and determine the absolute values of all entries. There are only finitely many
+sign choices. The supremum is therefore bounded by the maximum of $17/6$ and
+finitely many discrepancies strictly below $3$. This proves the strict bound for
+every $L$. The second family in Section~\ref{sec:families} makes the normalized squared
+radii approach $3$, proving the remaining assertion of Theorem~\ref{thm:uniform}(3).
+
+\section{The triangle reversal}\label{sec:cycle}
+
+Fix $a\le b\le c$ and $h$, and consider the pair \eqref{eq:cycle}. Its three off-diagonal entries are the
+negatives of \emph{edge weights} $h\pm p$, $h\mp(p+q)$, $h\pm q$ on the edges $\{1,2\},\{1,3\},\{2,3\}$ of the
+triangle of coordinate directions. Write $S=a+b+c$.
+
+\paragraph{Common lines.}
+On the edge $\{i,j\}$ with weight $g$ the vectors $e_i\pm e_j$ take the values $a_i+a_j\mp g$, where
+$(a_1,a_2,a_3)=(a,b,c)$. For $Q_+$ the six values are $2a-h,\,2b+h$ on $\{1,2\}$, $2c-h,\,2a+h$ on $\{1,3\}$ and
+$2b-h,\,2c+h$ on $\{2,3\}$; for $Q_-$ the same six values occur, distributed differently. Reversing the
+orientation of the triangle therefore permutes the six lines through $e_i\pm e_j$, together with all their
+multiples, and both forms take the value $S-3h$ on $\pm(1,1,1)$. The axes agree trivially.
+
+\paragraph{Determinants.}
+By \eqref{eq:det}, the terms $-au^2-bv^2-cw^2$ agree for $Q_\pm$, because the weight changes $\pm(q,-(p+q),p)$
+opposite the three vertices sum to zero and have zero weighted sum. The triple products of the entries differ, and
+\[
+ \det Q_+-\det Q_-=\tfrac12\,pq(p+q).
+\]
+So the two forms are nonisometric whenever $p,q>0$. If $p=0$ or $q=0$ a permutation of coordinates reversing the
+triangle is an isometry.
+
+\paragraph{The first remaining difference.}
+Assume $a>0$, $p,q\ge0$ and the conditions
+\begin{equation}\label{eq:cyclecone}
+ p+q\le h,\qquad h+p+q\le a,\qquad 3h\le a+b ,
+\end{equation}
+which make all edge weights lie in $[0,a]$. The identity
+$Q=\sum k_ix_i^2+\frac12\sum_{i<j}g_{ij}(x_i-x_j)^2$ with $k_i\ge(p+q)/2$ shows positivity, and the squared minima
+are exactly $a,b,c$. After cancelling the axes, the six edge lines and the line of $(1,1,1)$, the least remaining
+value over both forms is the minimum of three quantities, each attained, for $p,q>0$, only on the $Q_-$ side:
+\[
+ E=5a-p-q-2h,\qquad F=3a+h-q,\qquad B'=6a+2p-5h .
+\]
+$E$ comes from two nonzero entries of unequal magnitude, minimized at $(2,1)$ in some order; $F$ from three
+nonzero entries of mixed signs, minimized at magnitudes one; and $B'$ from three entries of one sign, not all
+equal, minimized by doubling one coordinate of $(1,1,1)$. The proofs reduce magnitudes by subtracting a common
+excess and truncating, which cannot increase the cost (Appendix~\ref{app:cycle}).
+
+The conditions $F,B'>3c$ are exactly \eqref{eq:range3c}. They imply $3a>16p+23q$, $h<a-2(p+q)$ and $3h<a+b$, so
+\eqref{eq:cyclecone} holds strictly, and $E>3c$. Since $(E-F)+(E-B')=a-4p-q>0$, $E$ never gives the minimum, and
+\eqref{eq:delta} follows. At $\Delta$ the form $Q_-$ has more vectors; $Q_+$ may also have vectors there, on lines
+that cancel, so it would be wrong to say that only $Q_-$ attains $\Delta$.
+
+\paragraph{At most one partner.}
+Under \eqref{eq:range3c}, $2a-h>c$ and $S-3h>c$, so the only nonzero vectors of value at most $c$ are the axis
+vectors, with three distinct values. Any presentation \eqref{eq:cycle} of a given lattice in this range uses the
+same basis up to signs. The three edge weights are positive since $h>3p+4q>p+q$; their mean is $h$, and their
+ordered values determine the orientation. So a lattice has at most one partner of this kind.
+
+\begin{corollary}[Thresholds from the minima]\label{cor:individual}
+Let $L$ have squared minima $a\le b\le c$. If $a=b$ or $b=c$, agreement through $3c$ determines $L$. Otherwise
+agreement through \eqref{eq:individual} determines $L$, with no information about the competitor's minima. The
+second term of \eqref{eq:individual} exceeds $3c$ exactly when $3a>16p+23q$; then $h=S/6$ makes the two terms of
+\eqref{eq:delta} equal, satisfies \eqref{eq:range3c} and attains \eqref{eq:average}. When the second term exceeds
+$3c$, the threshold is therefore the worst case over all lattices with these minima, attained by a triangle
+reversal; a particular lattice with the same
+minima may be identified earlier.
+\end{corollary}
+
+\begin{proof}
+Agreement through $3c$ forces equal triples of minima and the form \eqref{eq:cycle} by Theorem~\ref{thm:3c}; then
+\eqref{eq:average} bounds $\Delta$. At $h=S/6$ one has $3a+h-q=6a+2p-5h$, and \eqref{eq:range3c} reduces to
+$3a>16p+23q$.
+\end{proof}
+\section{Agreement through \texorpdfstring{$3c$}{3c} and through \texorpdfstring{$c+2b$}{c+2b}}\label{sec:Jproof}
+
+\paragraph{Proof of Theorem~\ref{thm:3c}.}
+The reduction of Section~\ref{sec:reduction} places the pair in one of the eleven starts. Every node of the
+certificate either ends in an isometry, ends in a cycle leaf satisfying the identities of the triangle reversal,
+or is cut by every equality that agreement through $3c$ forces; the cut is forced because the least surviving
+level is at most $H\le 3c$ at each point by Lemma~\ref{op:step}, so it is measured and must occur with both signs. Induction on the
+dimension of the span gives the converse: every nonisometric pair agreeing through $3c$ lies in a cycle leaf. By
+Section~\ref{sec:cycle} the cycle leaves agreeing through $3c$ are exactly \eqref{eq:range3c}, with
+\eqref{eq:delta}, and a lattice has at most one partner there. The two lists of successive minima coincide
+because the leaf identities force $c=d$. \qed
+
+\paragraph{Proof of Theorem~\ref{thm:J}.}
+Agreement through $c$ recovers $a$ and $b$, so Section~\ref{sec:reduction} applies, and all omission estimates
+of Section~\ref{sec:lines} hold because $J\le H$. At a branch node the cut can be followed whenever the least
+surviving profile is at most $J$, since that value is then measured. In $9{,}854$ of the $9{,}861$ branch nodes one
+retained profile is at most $J$ on every ray. At $1{,}730$ of them no profile is strictly below $J$ on every ray,
+so the closed endpoint is used; this is why Theorem~\ref{thm:J} is a statement about agreement \emph{through}
+$J$ (Remark~\ref{rem:openJ}). The remaining seven branch nodes are the three pencils of Table~\ref{tab:volume} and
+the four isolated pairs of Table~\ref{tab:isolated}; for each, the strict region where all retained profiles exceed
+$J$ is computed directly (Appendix~\ref{app:J}). For cycle leaves, $p,q>0$ is necessary; the tests $F,B'>J$ give
+exactly $3p+2q<h<(3a-p-q)/5$, which requires $16p+11q<3a$ and implies \eqref{eq:cyclecone}, $E>J$ and
+$a-4p-q>0$, so \eqref{eq:delta} holds as before.
+
+On the pencils the first difference is $\Delta=J+s-t$, so agreement through $J$ is exactly $s>t$; at $t=0$ the
+pair is isometric (a coordinate interchange). For the isolated pairs both lists of successive minima, the
+cutoff, the first difference and the determinants are in Table~\ref{tab:isolated}; each is checked by a direct
+count in a box of coordinate radius at most two (Remark~\ref{rem:box}).
+
+\begin{table}[!ht]
+\centering\small
+\caption{The four isolated pairs agreeing through $J$. Additive forms; $J$ and $K$ from the first member, which
+has the smaller third minimum; signed counts at $\Delta$.}\label{tab:isolated}
+\begin{tabular}{lllrrrrr}\toprule
+Node & First member & Second member & $K$ & $J$ & $\Delta$ & Counts & $4\det f-4\det g$\\\midrule
+$2{+}{+}.132$ & $\form{10}{17}{21}421$ & $\form{10}{17}{23}649$ & 48 & 55 & 57 & $2:0$ & $-72$\\
+$2{-}{+}.534$ & $\form{43}{48}{69}{20}{29}{-4}$ & $\form{43}{48}{71}{22}7{36}$ & 160 & 165 & 169 & $0:2$ & $-588$\\
+$2{-}{+}.675$ & $\form{47}{52}{77}{20}{31}{-4}$ & $\form{47}{52}{79}{22}7{38}$ & 176 & 181 & 187 & $0:2$ & $-756$\\
+$2{-}{+}.1178$ & $\form{24}{27}{45}4{12}{-5}$ & $\form{24}{27}{47}64{19}$ & 96 & 99 & 109 & $2:0$ & $-300$\\\bottomrule
+\end{tabular}
+\end{table}
+
+Since $K\le J$, Theorem~\ref{thm:K} now gives the last sentence of Theorem~\ref{thm:J}.
+The classification above uses the measured level $J$ itself. The bound on the number of classes
+holds even if that level is omitted.
+
+\section{The cutoff \texorpdfstring{$a+b+c$}{a+b+c}}\label{sec:Kproof}
+
+\subsection{Stopping regions}
+Let two lattices agree below the smaller of their values of $K$, and let $c$ be the smaller third minimum and $d$
+the larger. Since $c<K$, agreement through $c$ gives the common $a,b$ (Lemma~\ref{lf:recover}) and the reduction of
+Section~\ref{sec:reduction}; no assumption on the size of $c$ relative to $a+b$ is needed in start~$0$. Because
+every rule considered here increases with $c$, it is enough to work at the smaller third minimum.
+
+At an ordinary branch node with retained profiles $f$, a \emph{stopping region} for open input below $K$ is the part
+of the cone where every $f\ge K$ and $a>0$; for closed input through $K$ the inequalities are strict. Where the
+least profile is measured the comparison continues to a child, and a region found at $K$ is tested again at any
+longer cutoff. Several strict inequalities are tested at once by imposing their weak versions and evaluating at
+the sum of the resulting rays, which is exact by nonnegativity.
+\begin{center}\small
+\begin{tabular}{lrrrrrr}\toprule
+Input & feasible regions & uniformly isometric & kept & by dimension $1,2,3,4$ & cycle sectors\\\midrule
+closed through $K$ & 128 & 0 & 128 & $72,49,6,1$ & 7\\
+open below $K$ & 1{,}186 & 1{,}016 & 170 & $107,56,6,1$ & 7\\\bottomrule
+\end{tabular}
+\end{center}
+For closed input, $245$ branch nodes lack a profile uniformly at most $K$, and $128$ of them admit all the strict
+inequalities. The cycle leaves have diagonal $(a,b,c)$ and the entries of \eqref{eq:cycle}; for open input they
+require $p,q>0$ and $E,F,B'\ge K$, for closed input the strict inequalities, and seven sectors remain in either
+case. Every kept \emph{ordinary} region has independent rays. The cycle sectors need not.
+
+\subsection{Changing the reduced basis}
+
+\begin{lemma}\label{lem:columns}
+If $e_1,e_2,e_3$ and $f_1,f_2,f_3$ are two successively shortest bases of a ternary lattice, the coordinates of
+every $f_j$ in the basis $e_1,e_2,e_3$ lie in $\{-1,0,1\}$. No condition on $c$ is needed, and ties are allowed.
+\end{lemma}
+
+\begin{proof}
+Every column has value at most $c$. Change signs so that $0\le w\le a$. In the plane of $e_1,e_2$ a vector with
+$|y|\ge2$ costs at least $4b-a>b$, and one with $|y|=1$, $|x|\ge2$ costs at least $b+2a>b$; a column on the first
+axis is primitive. So planar columns of value at most $b$ have entries in $\{-1,0,1\}$, and if $c>b$ the first two
+columns are planar. Every vector outside the plane costs at least $c$, so $0$ is a nearest point of the plane
+lattice to $-\pi$, where $\pi$ is the orthogonal projection of $e_3$ to the plane. A column with $|z|\ge2$ costs at
+least $4(c-(a+b)/4)>c$. A column $\pm(e_3+t)$ with $t$ in the plane and value at most $c$ makes $t$ a nearest point
+as well; adding the two minimality inequalities for $0$ and $t$ against $u$ and $t-u$ and using the parallelogram
+law gives $|t|\le|t-2u|$ for every $u$ in the plane lattice. So $t$ is a shortest vector of its class modulo twice
+the plane lattice. All minimizers lie in $0,\pm e_1,\pm e_2,\pm(e_1\pm e_2)$.
+Indeed the even-even class has minimum zero. The odd-even class has $e_1$ of value
+$a$, and the even-odd class has $e_2$ of value $b$. In the odd-odd class
+$e_1-e_2$ costs $a+b-w$, and the binary inequality in Lemma~\ref{op:tests}
+is strict if either absolute coordinate exceeds one.
+\end{proof}
+
+\subsection{Joining presentations}\label{sec:join}
+A region describes a pair $(f,g)$ presented in reduced bases with a common first two minima. A lattice can occur
+in several regions and in several presentations. To decide whether one lattice can have two nonisometric
+neighbours, every region is used with \emph{both} choices of which member is the common lattice, including start
+$2$ where $d>c$. For each of the $3{,}480$ unimodular matrices with entries in $\{-1,0,1\}$, up to simultaneous
+negation (complete by Lemma~\ref{lem:columns}), keep the face on which its columns realize the common lattice's
+own squared minima in order; the new excesses are nonnegative on the preceding face and are checked on every ray.
+For each remaining source face, matrix $T_0$ and target presentation, with common-lattice Gram matrices $G_i$ and $H_j$
+on the rays, solve
+\[
+ \sum_i\lambda_i T_0^{t}G_iT_0=\sum_j\mu_jH_j,\qquad \lambda_i,\mu_j\ge0,
+\]
+six homogeneous linear equations, and keep the intersections that allow the strict inequalities of both regions.
+On each intersection a \emph{single} unimodular map carries the other member on the left to the other member on
+the right, on every ray at once. A candidate map is found at the sum of the rays and must give equality of all six
+entries on every ray; no conclusion rests on failing to find a map.
+\begin{center}\small
+\begin{tabular}{lrrrrrr}\toprule
+Input & sides & faces & comparisons & hits & identity map & other map\\\midrule
+closed & 270 & 1{,}440 & 388{,}800 & 2{,}488 & 1{,}580 & 908\\
+open & 354 & 2{,}072 & 733{,}488 & 3{,}650 & 2{,}342 & 1{,}308\\\bottomrule
+\end{tabular}
+\end{center}
+At the sum of the rays the common lattice and its partner are nonisometric in $1{,}750$ open
+and $1{,}318$ closed hits, including the comparisons of each side with itself.
+These are counts of presentations. If $L$ had two neighbours, the two presentations of $L$
+would be related by a matrix of Lemma~\ref{lem:columns}. Their comparison is a hit, so one map
+identifies the two partners on every ray (Theorem~\ref{lf:graph}).
+This proves Theorem~\ref{thm:K}(2). For lower ranks see Remark~\ref{rem:rank}.
+Part (3) is the first row of Theorem~\ref{thm:regions}: its region $A\ge3$, $B\ge2$, $C\ge1$ has the single vertex
+$(3,2,1)$, which is $K$.
+
+\begin{remark}\label{rem:transitive}
+Two edges $L$--$M_1$ and $L$--$M_2$ give $M_1$ and $M_2$ a common list below $a+b+\min\{c_L,c_1,c_2\}$, and this common
+list forces an edge between them only if $c_L$ is not the strict minimum. So the bound on neighbours does not follow from
+transitivity. It does follow from the bound on classes at every owner's cutoff (Proposition~\ref{lf:equiv}), and
+that is what the join proves. The order of comparison matters too. For
+\[
+ L=\form{18}{33}{51}{12}{15}{-24},\qquad M=\form{18}{33}{39}039,
+\]
+with minima $18,33,51$ and $18,33,39$, the lists agree below $93$ and the signed counts at $93$ are $2:0$. So $L$
+and $M$ are joined, because $K(M)=90\le93$, although $M$ does not share the prefix of $L$ below $K(L)=102$. The
+same lattice $L$ also has the presentation $\form{18}{33}{51}{12}9{-30}$, which leads to the partner
+$\form{18}{33}{39}03{-9}$, isometric to $M$: counting partners before comparing classes would wrongly give $L$ two
+neighbours.
+\end{remark}
+
+\begin{remark}\label{rem:weak}
+A smaller linear rule can lose the degree bound. For the weaker rule $a/2+b+c$ take the triple $P,Q,R$ of
+Section~\ref{sec:twomin} at $n=8$, with minima $7,8,8$, $7,8,8$ and $7,8,9$, so the rule gives $19.5$, $19.5$ and
+$20.5$. The lists of $P$ and $Q$, and of $P$ and $R$, first differ at $20$ (signed counts $2:0$), those of $Q$ and
+$R$ at $21$. With the smaller threshold of each pair all three pairs are joined, so the graph has a class with two
+neighbours; with $P$ (or $Q$) as the owner of the prefix, three classes share it. With $R$ as the owner, its own
+prefix below $20.5$ already separates $P$, so $R$ sees only $Q$. From $n=9$ on the threshold $(5n+1)/2$ of $R$ is at
+most $3n-4$ and all three references see three classes.
+\end{remark}
+\section{Sharp linear rules}\label{sec:regions}
+
+\subsection{Each inequality is a witness}
+Table~\ref{tab:witnesses} gives obstructions to shortening the cutoff. A literal witness has
+the indicated $(a,p,q)$ and discrepancy $\Delta$. A limit records the corresponding normalized
+data of a sequence. For the bound on the number of classes the witnesses are triples.
+
+\begin{table}[!ht]
+\centering\small
+\caption{Witnesses for the inequalities of Theorem~\ref{thm:regions}; $(a,p,q;\Delta)$ with $p=b-a$, $q=c-b$.}
+\label{tab:witnesses}
+\begin{tabular}{lllp{0.52\linewidth}}\toprule
+Inequality & $(a,p,q;\Delta)$ & Kind & Pair\\\midrule
+$a_0$ & $(1,0,0;3)$ & limit & the triple $P,Q,R$ of Section~\ref{sec:twomin}; with equal covolumes the second
+ family of Theorem~\ref{thm:uniform}(2)\\
+$b_0$ & $(0,1,0;2)$ & limit & $ax^2+y^2+z^2+uyz$ with $a,u\to0$\\
+$c_0$ & $(0,0,1;1)$ & limit & $ax^2+ay^2+z^2+uyz$ with $a,u\to0$\\
+$a_1$ & $(1,0,0;7/2)$ & limit & triangle reversals with $p=q=1$, $h=a/2$, $a\to\infty$\\
+$v$ & $(3,0,1;11)$ & limit & pencil $sU_2+tV_2$ with $s/t\to\infty$\\
+$i$ & $(10,7,4;57)$ & literal & $\form{10}{17}{21}421$, $\form{10}{17}{23}649$\\
+$j$ & $(6,5,2;35)$ & literal & $\form6{11}{13}003$, $\form6{11}{17}44{-9}$\\
+$k$ & $(24,3,18;109)$ & literal & $\form{24}{27}{45}4{12}{-5}$, $\form{24}{27}{47}64{19}$\\
+$r$ & $(23,0,3;78)$ & limit & triangle reversals near $(a,p,q,h)=(23,0,3,12)$\\
+$s$ & $(16,3,0;57)$ & limit & triangle reversals near $(16,3,0,9)$\\\bottomrule
+\end{tabular}
+\end{table}
+
+For closed input the rule must reach each applicable $\Delta$. For open input it must exceed
+$\Delta$ at a literal witness. Thus $i,j,k$ become strict wherever they apply. Limits by themselves
+give weak inequalities. When both $r$ and $s$ are tight, adding them gives equality on the
+triangle reversal $(a,p,q,h)=(39,3,3,21)$ with $F=B'=135=3c$. Its lists agree below $3c$ and
+differ at $3c$, which rules out that joint boundary for open input. See
+Appendix~\ref{app:regions} for the families and the proof of sufficiency.
+
+\subsection{Sufficiency}
+For the first row, Theorem~\ref{thm:K} applies. For isometry with covolume, only the equal-volume list of
+Theorem~\ref{thm:volume} can remain, and at both vertices $(3,2,2)$ and $(10/3,2,1)$ of its region the rule
+strictly exceeds every first difference there. For the last two rows the computation works on the open regions at
+$K$ of Section~\ref{sec:Kproof}. At an ordinary branch node, choose a retained profile $f$ and impose $f\le g$ for
+all other retained profiles; these are the $250$ minimal-profile cones of the $170$ kept open regions. On every
+one of them $T\ge f$ at every vertex of the coefficient region, an integer test on the rays; a nonisometric
+pair stops at a kept region in no child, where its least retained profile is uncancelled, so $\Delta=f$ (proof of
+Theorem~\ref{lf:coef}). So for closed input the
+least value is measured and the comparison descends; for open input the computation examines each equality face
+$T=f$ with $a>0$ and, after removing faces with a uniform isometry, finds only positive multiples of the literal
+witnesses: $i,j$ for isometry and $i,j,k$ for agreement through $3c$. The strict requirements exclude them. At
+equality every active vertex must give equality and the recession term must vanish, so this works for an arbitrary
+coefficient triple. For cycles, impose $E,F,B'\ge K$ on $(a,p,q,h)$; for agreement through $3c$ also $f\le3c$. The
+same vertex tests pass, and in the $3c$ case the only coefficient vertices with an equality face meeting
+$a,p,q>0$ are $(3,3,3)$ and $(90,71,64)/29$, both with $r$ and $s$ tight (the second also with $i$ tight); one strict condition among $r,s$ removes
+them.
+
+\subsection{Rules in \texorpdfstring{$b$}{b} and \texorpdfstring{$c$}{c} alone}\label{sec:twomin}
+
+\begin{corollary}\label{cor:twomin}
+For $T=\beta b+\gamma c$ the four conclusions hold uniformly exactly under the following conditions; all rows
+require $\gamma\ge1$.
+\begin{center}\small
+\begin{tabular}{>{\raggedright}p{0.25\linewidth}>{\raggedright}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}}\toprule
+Conclusion & Closed input & Additional for open input\\\midrule
+at most two classes & $\beta+\gamma\ge3$ & none\\
+isometry, covolume given & $\beta+\gamma\ge3$, $3\beta+4\gamma\ge11$ & none\\
+isometry & $\beta+\gamma\ge7/2$ & none\\
+agreement through $3c$ & $\beta+\gamma\ge3$, $3\beta+4\gamma\ge11$, $23\beta+26\gamma\ge78$, $27\beta+45\gamma\ge109$
+ & $27\beta+45\gamma>109$ and $(\beta,\gamma)\ne(0,3)$\\\bottomrule
+\end{tabular}
+\end{center}
+\end{corollary}
+
+\begin{proof}
+Substitute $A=B=\beta+\gamma$ and $C=\gamma$ in Theorem~\ref{thm:regions}. Then $a_0$ becomes $\beta+\gamma\ge3$ ($b_0$ gives the weaker $\beta+\gamma\ge2$),
+$c_0$ becomes $\gamma\ge1$, $v$, $r$, $k$ become the displayed inequalities, $s$ repeats $a_0$, and $i$, $j$ follow
+strictly: $17(\beta+\gamma)+4\gamma=4(3\beta+4\gamma)+5(\beta+\gamma)\ge59>57$ and similarly $\ge37>35$. In the
+isometry row $\beta+\gamma\ge7/2$ and $\gamma\ge1$ make $i$ and $j$ strict. For open input in the last row, $k$
+must be strict, and $r$ and $s$ are simultaneously tight only at $\beta+\gamma=\gamma=3$.
+\end{proof}
+
+Here is the triple giving the obstruction $\beta+\gamma\ge3$ for the first row. Take
+\begin{gather*}
+ P=\form{n-1}nn{n-3}{n-2}{n-1},\qquad Q=\form{n-1}nn{n-2}{n-2}{-1},\\
+ R=\form{n-1}n{n+1}{n-1}1{1-n}
+\end{gather*}
+for $n\ge8$. The fourfold determinants are $2n^3+3n^2-5n-5$ plus $0,2,4$, respectively.
+To verify the prefix for every $n$, write each form as $nD+E$ by collecting the coefficient of $n$.
+Each $D$ and each $2D+E$ is positive definite by the leading principal minors.
+If $D(x)\ge4$ then $(nD+E)(x)>4(n-2)>3n-4$ for $n\ge8$.
+For $0<D(x)\le3$ the inverse-diagonal boxes for $D$ have coordinate bounds at most two.
+Counting once per antipodal pair gives the following offsets.
+\[
+\begin{array}{c|ccc}
+ &P&Q&R\\\hline
+ D=1&\multicolumn{3}{c}{-1,0,0,1,1,2\quad\text{for each}}\\
+ D=2&\multicolumn{3}{c}{-1,1,3\quad\text{for each}}\\
+ D=3,\ E\le-4&-4&\varnothing&\varnothing
+\end{array}
+\]
+The axes and the reduced inequalities give minima $(n-1,n,n)$ for $P,Q$ and $(n-1,n,n+1)$ for $R$.
+The three lists agree below $3n-4$, with signed counts $2,0,0$ there. A rule with
+$\beta+\gamma<3$ at the reference $P$ therefore fails for all large $n$.
+
+\begin{corollary}[Least envelopes]\label{cor:envelopes}
+The least uniform cutoffs obtained from the regions are the following.
+\begin{enumerate}
+\item With covolume given, uniqueness holds strictly below $\min\{a+2c,\ 4a/3+b+c\}$; in $b,c$ alone, strictly
+below $\min\{2c+b,\ c+7b/3\}$.
+\item Without covolume, agreement through $\min\{7a/2+2p+2q,\ (39a+20p+10q)/10,\ (49a+36p+14q)/14\}$ gives
+isometry. All three vertices have $i$ tight, so for open input no vertex rule works and the envelope is only an
+infimum.
+\item In $b$ and $c$ alone, agreement through $\min\{3c,\ (19c+26b)/14,\ (30c+59b)/27,\ c+64b/27\}$ forces
+agreement through $3c$. In the region in $a,b,c$ every one of the ten vertices has $i$, $j$ or $k$ tight, or $r$
+and $s$ tight, so for open input no vertex rule works there.
+Among the four displayed two-minimum vertices only $(19c+26b)/14$ survives for open input.
+The rules $c+64b/27$ and $(30c+59b)/27$ have $k$ tight,
+and $3c$ has $r$ and $s$ tight.
+\end{enumerate}
+A particular lattice may be decided earlier; these are statements about one rule required to work everywhere.
+\end{corollary}
+\section{Equal covolume below \texorpdfstring{$a+b+c$}{a+b+c}}\label{sec:volume}
+
+\begin{table}[!ht]
+\centering\small
+\caption{Generators of the equal-covolume families (additive forms; the first member, then the second) and the
+first differences. Pencils use $s\ge0$, $t>0$.}\label{tab:volume}
+\begin{tabular}{lll}\toprule
+Name & first member & second member\\\midrule
+$U_1$ & $\form7{7}{10}124$ & $\form7{7}{10}142$\\
+$V_1$ & $\form345112$ & $\form345021$\\
+$U_2$ & $\form334102$ & $\form334120$\\
+$V_2$ & $\form567314$ & $\form56724{-1}$\\
+$V_3$ & $\form345112$ & $\form34502{-1}$\\
+$X$ & $\form8{13}{15}436$ & $\form8{13}{15}16{-3}$\\
+$Y$ & $\form5{11}{14}11{-5}$ & $\form5{11}{15}23{-6}$\\\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{llllll}\toprule
+Family & $(a,p,q)$ of the reference & $K$ & $J$ & $\Delta$ & $\Delta-K$\\\midrule
+$sU_1+tV_1$ & $(7s+3t,\ t,\ 3s+t)$ & $24s+12t$ & $24s+13t$ & $25s+12t$ & $s$\\
+$sU_2+tV_2$ & $(3s+5t,\ t,\ s+t)$ & $10s+18t$ & $10s+19t$ & $11s+18t$ & $s$\\
+$sU_2+tV_3$ & $(3s+3t,\ t,\ s+t)$ & $10s+12t$ & $10s+13t$ & $11s+12t$ & $s$\\
+$tX$ & $t(8,5,2)$ & $36t$ & $41t$ & $37t$ & $t$\\
+$tY$ & $t(5,6,3)$ and $t(5,6,4)$ & $30t$ and $31t$ & $36t$ and $37t$ & $30t$ & $0$ and $-t$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The list.} Each pencil point $sU+tV$ adds the two generators entry by entry, the first members together
+and the second members together. On each pencil both members have the same squared minima and equal determinants,
+identically in $(s,t)$ as homogeneous cubics; each endpoint is reduced, so the reduced inequalities hold on the
+whole pencil. Each $U$ alone is isometric. The rows $X$ and $Y$ are single rays; $Y$ is the only family with unequal
+third minima, $14t$ and $15t$, and its fourfold determinant is $2925t^3$ on both sides ($5667t^3$ for $X$). The
+first differences are checked by recording each vector by its two endpoint values and enumerating the union of the
+endpoint boxes through the positive term; the only uncancelled signed counts are
+\begin{gather*}
+ U_1,V_1:\ (25,12)\colon{+}2,\ (25,13)\colon{-}2;\qquad
+ U_2,V_2:\ (11,18)\colon{+}2,\ (11,21)\colon{-}2;\\
+ U_2,V_3:\ (11,12)\colon{+}2,\ (11,15)\colon{-}2,
+\end{gather*}
+and every omitted vector is larger in both coordinates. For $X$ the counts at $37t$ are $2:0$; for $Y$ they are
+$2:4$ at $30t$.
+
+\paragraph{Proof of Theorem~\ref{thm:volume}.} The cycles are excluded by their determinant gap. Every kept ordinary open
+region at $K$ has independent primitive rays. Expand the difference of the fourfold determinants in nonnegative ray
+parameters; in each region all nonzero coefficients have one sign (third finite differences at zero give the
+coefficients up to positive multiplicity factors). Its zero set is therefore the union of the faces whose active
+variables support no nonzero monomial. Of the $31$ maximal zero faces with $a>0$ meeting the strict inequalities, $20$
+carry a single isometry throughout; the other $11$ are the generators of Table~\ref{tab:volume} or repeats of their
+rays (Appendix~\ref{app:volume}). For agreement through $K$, keep only $s>0$ on the pencils and the family $tX$.\qed
+
+\paragraph{Both orientations of $Y$.} With the member of third minimum $14t$ as reference, $K=30t=\Delta$: the pair
+agrees below the reference's $K$ but not through it. With the other member as reference, $K=31t>\Delta$, so the pair
+does not even agree below that member's own $K$. In the graph of Theorem~\ref{thm:K} the two classes are joined,
+because the smaller $K$ is $30t$.
+
+\paragraph{Proof of Corollary~\ref{cor:endpoints}.} If two lists agree through the reference's own $K$, they agree
+below the smaller of the two values of $K$, so Theorem~\ref{thm:volume} applies. Invert the triples of
+Table~\ref{tab:volume}: $t=p$ on each pencil, and $s=(q-p)/3$, $s=q-p$, $s=q-p$ respectively, with $3a=7q+2p$,
+$a=3q+2p$ and $a=3q$. Agreement through $K$ is $s>0$, that is $q>p$, and $t>0$ is $p>0$. For $q>p>0$ the three
+values of $a$ satisfy $(7q+2p)/3<3q<3q+2p$, so the conditions are disjoint, and $X$ has $q<p$. The family $Y$ does
+not agree through either reference's $K$. Each listed pair realizes its excess. Since a lattice has at most one
+partner below $K$ (Theorem~\ref{thm:K}), every other lattice of the same covolume differs from either member at or
+before $K$, so $\Delta$ is exactly the least closed threshold, with covolume given, of both members. For the open
+prefix the equality cases $\Delta=K$ add $s=0$ on the pencils, that is $(a,p,q)$ proportional to $(3,1,1)$ or
+$(5,1,1)$ (the first and third pencils agree there up to a coordinate sign), and the reference side $(5,6,3)$ of $Y$;
+its other side $(5,6,4)$ already differs below its own $K$.\qed
+
+\paragraph{One multiplier for all minima.}
+With covolume given, the least constant $u$ for which agreement below $uK$ implies
+isometry is $11/10$. Indeed the table gives $10\Delta<11K$ on each exceptional
+family, and every other nonisometric competitor differs before $K$. On the second
+pencil $(11s+18t)/(10s+18t)$ tends to $11/10$ as $s/t\to\infty$. Thus even
+including the endpoint cannot improve the constant. Equivalently, in
+Theorem~\ref{thm:regions} substitute $(A,B,C)=(3u,2u,u)$ in the covolume row.
+
+\paragraph{Relation to the nodes for $J$.}
+Write $sU+tV=(s-t)U+t(U+V)$ in the coordinates of Lemma~\ref{op:sevennodes}.
+The second node also contains $-t\le s<0$. For $-t<s<0$, use $H_0=V_2-U_2$
+and write the point as $(-s)H_0+(s+t)V_2$. The same endpoint test at $(7,18)$
+gives $+2$ there and $-2$ at $(7,19)$, hence $\Delta=11s+18t<K$.
+At $s=-t$ the columns $-e_1,-e_3,e_2-e_1$ identify the two forms.
+On the three pencils $\Delta-J=s-t$, so the closed list through $J$ needs
+$s>t$, or $q>4p$ on the first pencil and $q>2p$ on the others. Neither $X$ nor $Y$
+reaches $J$.
+
+\section{How to check the results}\label{sec:check}
+
+The accompanying reader uses only the Python standard library, reads no stored tree, writes no files and refuses to
+run with assertions disabled. From the extracted folder:
+
+\paragraph{A quick example.} \texttt{python -I -B check.py --quick} recomputes Example~\ref{ex:opening} in about
+a tenth of a second: the eleven common values below $23$, the signed counts $2:0$ at $23$ (one line against none),
+the common determinant $1381/4$, and the cutoffs $K=22$, $J=23$, $3c=27$. It proves nothing beyond that example.
+
+\paragraph{The complete exact route.} \texttt{python -I -B check.py} runs eight stages and prints their names,
+counts and times. In our tests a single process took about one to two minutes and roughly $100$~MiB of memory.
+\begin{center}\small
+\begin{tabular}{r>{\raggedright}p{0.64\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}}\toprule
+Stage & What it checks & Paper\\\midrule
+1 & the eleven starting cones rebuilt from their inequalities ($643$ rays) & \S\ref{sec:starts}\\
+2 & the tree regenerated from the starts ($14{,}404$ nodes, $9{,}861$ branches, $22{,}583$ links) & \S\ref{sec:tree}\\
+3 & closed stopping regions at $K$ with all line checks ($128$ regions, $7$ cycle sectors) & \S\ref{sec:Kproof}\\
+4 & open stopping regions at $K$ ($1{,}016$ isometric, $170$ kept, $7$ cycle sectors) & \S\ref{sec:Kproof}\\
+5 & the $9{,}854$ direct bounds at $J$, the seven other nodes and the cycle leaves & \S\ref{sec:Jproof}\\
+6 & joins with both references over the $3{,}480$ matrices (hits as in \S\ref{sec:join}) & \S\ref{sec:join}\\
+7 & equal-volume faces ($31$, of which $20$ isometric) and the coefficient vertex tests ($250$ cones) &
+ \S\S\ref{sec:volume}, \ref{sec:regions}\\
+8 & literal witnesses, pencils, the triple tests and the linear rules & \S\S\ref{sec:families}, \ref{sec:regions}\\\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Controls.} \texttt{python -I -B check.py --damage} alters the inputs in memory and expects each
+alteration to be rejected: the coherent change $W\ge w\to W=w$ in every start of type~$2$ together with a
+regenerated tree, rejected by the independent starts using a strict test point; the deletion of
+a cycle leaf; corruptions below the roots; the loss of one orientation in the joins; a changed inclusive endpoint;
+and a weakened unimodularity test. A deliberately weaker cutoff $a/2+b+c$ exposes the three-class triple at $n=8,
+13, 101$.
+
+\paragraph{What the program does not do.} It does not replace the analytic inputs listed in
+Section~\ref{sec:byhand}, and a matching digest of the regenerated tree shows only agreement with a file. The
+mathematical claims and their proofs are in this paper; Table~\ref{tab:roadmap} shows which steps are hand
+arguments and which are computed.
+
+\clearpage
+\subsection*{Checking the computation by parts}
+\begin{table}[!ht]
+\centering\small
+\caption{From statements to proof steps.}\label{tab:roadmap}
+\begin{tabular}{>{\raggedright}p{0.2\linewidth}>{\raggedright}p{0.45\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}}\toprule
+Statement & Steps & Hand or computed\\\midrule
+Thm~\ref{thm:uniform}(2) & two families and short lists & hand (\S\ref{sec:families})\\
+Thm~\ref{thm:uniform}(1),(3) & Thm~\ref{thm:3c}, \eqref{eq:average}, Cor~\ref{cor:endpoints} and the finite-list argument & hand after the classifications\\
+Thm~\ref{thm:3c} & reduction, starts, omissions, tree, cycle algebra & lemmas by hand; tree computed (stages 1--3)\\
+Thm~\ref{thm:J} & tree, $9{,}854$ direct bounds, seven nodes, cycle range & computed (stage 5); seven nodes by direct counts\\
+Thm~\ref{thm:K} & stopping regions, Lemma~\ref{lem:columns}, joins & lemma by hand; regions and joins computed (stages 3, 4, 6)\\
+Thm~\ref{thm:regions} & witnesses (Table~\ref{tab:witnesses}), vertex tests, cycle cones & witnesses by hand; tests computed (stages 7--8)\\
+Thm~\ref{thm:volume} & determinant cubics on kept regions, endpoint unions & faces computed (stage 7); first differences by hand\\
+Cor~\ref{cor:endpoints} & Thm~\ref{thm:volume} and inversion of the pencils & algebra by hand\\\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Why the cone cuts are exact.}
+All computations start with an orthant or with rays already obtained from it by linear cuts.
+For an inequality $h\ge0$, retain the old extreme rays on the allowed side, including the
+boundary. A new extreme ray on $h=0$ comes from a two-dimensional face of the old cone.
+Indeed, in the relative interior of its smallest old face, cutting by a hyperplane that
+does not contain the face reduces dimension by one. A ray there must therefore have
+come from a face of dimension two. The same reasoning works for an equality, retaining
+only rays on the hyperplane.
+
+For two old rays $p,q$ with $h(p)>0>h(q)$, their smallest common face is cut out by the
+inequalities active on both. It has dimension two exactly when those are its only
+two extreme rays. The new ray is then given by
+\[
+                   h(p)q-h(q)p .
+\]
+The programs divide by the greatest common divisor to store an integral representative.
+They record which inequalities vanish so that the next cut can test adjacency.
+For a cone on independent generators one can start afresh in the nonnegative coefficients
+of those generators. For the comparisons between presentations the code always works
+in coefficients, allows redundant generators and checks the partner map after projecting
+back to the forms.
+
+\paragraph{Where to begin an audit.}
+Compare the eleven systems in Appendix~\ref{app:analytic} with \texttt{starts.py}.
+Its double-description construction is repeated in reverse constraint order.
+Rank, facet and ridge checks are additional diagnostics. For a smaller part of the proof,
+trace the example in Section~\ref{op:jlist} back to the two endpoint ellipsoids or
+follow the five successive cuts in the example after Lemma~\ref{op:step}.
+The command \texttt{python -I -B check.py --json-report} also reports the dimensions
+and the two role counts used in Appendix~\ref{app:regions}.
+
+\clearpage
+\appendix
+\section{Analytic inputs}\label{app:analytic}
+This appendix proves the analytic steps on which the certificate of Section~\ref{sec:hyp} relies and the closed
+list through $J$. Conventions are those of Section~\ref{sec:conv}. Write $r=p+q$ and, for integers $y,z$,
+$R(y,z)=\{(x,y,z):x\in\Z\}$ (a \emph{row}); $H=\min(3c,c+3b)$ is as in Section~\ref{sec:lines} and
+$S=a+b+c$. In Section~\ref{op:jlist} the pencil coordinates of Table~\ref{tab:volume} are written $s',t'$;
+unprimed $s,t$ there are the node coordinates, $s=s'-t'$ and $t=t'$.
+
+
+
+\subsection{Greedy bases and the reduced-form tests}
+
+\begin{lemma}\label{op:greedy}
+Let $L$ have rank $n\le3$. If $v_k$ is any shortest vector of $L$ outside
+$\operatorname{span}(v_1,\dots,v_{k-1})$ for $k=1,\dots,n$, then
+$v_1,\dots,v_n$ is a basis of $L$ and $|v_k|^2=\lambda_k^2$. Ties are allowed.
+\end{lemma}
+
+\begin{proof}
+Put $a_k=|v_k|^2$, so $a_1\le a_2\le a_3$ (each later vector was available
+earlier). Suppose $y=\sum t_iv_i\in L$ has a nonintegral coordinate and let
+$k$ be the last one. Choose integers $n_i$ independently, $n_i=t_i$ when
+$t_i\in\Z$, otherwise $n_i\in\{\lfloor t_i\rfloor,\lceil t_i\rceil\}$ with mean
+$t_i$. Then $e=\sum_i(t_i-n_i)v_i\in L$ has zero coordinates after $k$ and a
+nonzero $k$-th coordinate, so $e\notin\operatorname{span}(v_1,\dots,v_{k-1})$
+and $|e|^2\ge a_k$ for every outcome. Cross terms have mean zero, so
+$\mathbb E|e|^2=\sum_{i\le k}f_i(1-f_i)a_i\le ka_k/4\le 3a_k/4<a_k$, where
+$f_i$ is the fractional part. This is a contradiction. Only $|e|^2\ge a_k$ was
+used, so ties are harmless. Finally $k$ independent vectors of length at most
+$\lambda_k$ include one outside a $(k-1)$-space, so $a_k\le\lambda_k^2$, and
+$v_1,\dots,v_k$ show $\lambda_k^2\le a_k$.
+\end{proof}
+
+\noindent The bound $k/4<1$ is where $n\le3$ enters: for
+$\Z^4+\Z(\tfrac12,\tfrac12,\tfrac12,\tfrac12)$ the greedy choice $e_1,\dots,e_4$
+spans a sublattice of index two.
+
+\begin{lemma}\label{op:tests}
+Let $(a,b,c\mid w',v',u')$ be a form in some basis. Change basis signs so that
+$w=|w'|$ and $v=|v'|$; then the third entry becomes $\epsilon u$ with $u\ge0$,
+$\epsilon\in\{\pm1\}$ the sign of $w'v'u'$ (either sign if the product is
+$0$). The following are equivalent, provided $a>0$.
+\begin{enumerate}
+\item The form is positive definite and the basis is greedy with minima $a,b,c$.
+\item $a\le b\le c$, $0\le w,v\le a$, $0\le u\le b$, and $w+v+u\le a+b$ when $\epsilon=-1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1)$\Rightarrow$(2). The vectors $e_2\pm e_1$ lie off $\R e_1$ and
+$e_3+se_1+te_2$ ($s,t\in\{-1,0,1\}$) lie off the plane, so
+$a\pm w\ge0$, $a\pm v\ge0$, $b\pm u\ge0$ and
+$a+b+wst+vs+\epsilon ut\ge0$. For $\epsilon=+1$ the last four follow from the
+first bounds; for $\epsilon=-1$ the choice $(s,t)=(-1,1)$ gives
+$w+v+u\le a+b$ and the others follow.
+
+(2)$\Rightarrow$(1). Write $q_2=ax^2+wxy+by^2$ and $L_2=\Z e_1+\Z e_2$. For
+$|x|,|y|\ge1$,
+$q_2(x,y)-(a+b-w)\ge a(x^2+y^2-|xy|-1)\ge0$, and $q_2(x,y)\ge b$ whenever
+$y\ne0$; so $L_2$ is reduced with minima $a,b$, and in each nonzero class of
+$L_2/2L_2$ a shortest element lies in
+$S_8=\{\pm e_1,\pm e_2,\pm(e_1+e_2),\pm(e_1-e_2)\}$. Let
+$\varphi(\lambda)=|\lambda+e_3|^2-|e_3|^2$ for $\lambda\in L_2$. Condition (2)
+gives $\varphi\ge0$ on $S_8$. If $\lambda\notin S_8\cup\{0\}$, pick
+$\lambda'\equiv\lambda\pmod{2L_2}$ with $\lambda'\ne\pm\lambda$ and
+$|\lambda'|\le|\lambda|$; then $\mu=(\lambda+\lambda')/2$ and
+$\nu=(\lambda-\lambda')/2$ are nonzero, $\langle\mu,\nu\rangle=
+(|\lambda|^2-|\lambda'|^2)/4\ge0$, and
+$\varphi(\lambda)=\varphi(\mu)+\varphi(\nu)+2\langle\mu,\nu\rangle$. Induction
+on $|\lambda|^2$ gives $\varphi\ge0$ on $L_2$. Let $\pi$ be the point of the
+plane with $\langle\lambda,e_3\rangle=\langle\lambda,\pi\rangle$ (inner product
+of $q_2$). Then $q_2(\pi)=\min_{\lambda}q_2(\pi+\lambda)$, and independent
+rounding of the coordinates of $\pi$ gives $q_2(\pi)\le(a+b)/4\le c/2$. Hence
+\[
+f(\lambda+ze_3)=q_2(\lambda+z\pi)+z^2\bigl(c-q_2(\pi)\bigr)\ge z^2c/2 ,
+\]
+so the form is definite, every vector with $|z|\ge2$ costs at least
+$4c-a-b\ge2c$, and every vector with $z=\pm1$ costs at least $c$.
+\end{proof}
+
+\begin{lemma}\label{op:line}
+Let $N(t)$ be the signed counts of $L$ and $a$ its minimum. The function
+$N(t)-2\,[t\in a\{1,4,9,\dots\}]$ counts the vectors off a shortest lattice
+line and does not depend on which shortest line is removed. Its least support
+point is $b=\lambda_2^2$. Hence two lattices agreeing through $b$ (in
+particular through $c$) have the same $a$ and $b$.
+\end{lemma}
+
+\noindent All multiples must be removed: $(1,5,5\mid0,0,0)$ has $2e_1$ at
+$4<b=5$, and deleting only $\pm e_1$ would return the false value $4$. The third
+minimum cannot be read in this way, and $d$ need not be determined by
+agreement through $c$.
+
+\begin{lemma}\label{op:plane}
+Let two lattices agree through $c$. In greedy bases write
+$f=(a,b,c\mid w,v,\epsilon u)$ and $g=(a,b,d\mid W,V,\eta U)$ with $c\le d$
+and all unsigned entries as in Lemma~\ref{op:tests}. After removing the two axes
+$\Z e_1$, $\Z e_2$ (equal counts) the least remaining lengths are
+$\min(a+b-w,c)$ and $\min(a+b-W,d)$. Consequently one of the following holds,
+after interchanging $f$ and $g$ when $c=d$:
+\[
+\begin{array}{cll}
+\text{mode }0:& c=d,\ w=W & \text{(the two planes coincide)},\\
+\text{mode }1:& c=d,\ w>W,\ c\le a+b-w,\\
+\text{mode }2:& c<d,\ c=a+b-W,\ W>w .
+\end{array}
+\]
+\end{lemma}
+
+\begin{proof}
+The two least remaining lengths are equal, because the lattices agree through
+$c$ and the first one is at most $c$. If $c<d$, the common value is below $d$,
+so it is $a+b-W$. If it were $a+b-w<c$ then $w=W$, the planes would be
+isometric and cancel, and the counts would differ at $c$. So the common value
+is $c$, which gives $c=a+b-W\le a+b-w$, and $w=W$ is excluded by the same
+argument. If $c=d$ and
+$w\ne W$, order so that $w>W$; if $a+b-w<c$ the least remaining lengths
+would differ.
+\end{proof}
+
+The certificate uses closed overcovers of these modes: mode 1 with $w\ge W$ and $c\le a+b$, mode 2 with $W\ge w$
+and $c\le d$. Together with the common conditions this gives the eleven
+starting systems in the coordinates $(a,b,c,d,w,v,u,W,V,U)$:
+\[
+\begin{array}{ll}
+\text{all starts:}& a\le b\le c\le d,\quad 0\le w,v,W,V\le a,\quad 0\le u,U\le b,\\
+& w+v+u\le a+b\ \text{if }\epsilon=-1,\qquad W+V+U\le a+b\ \text{if }\eta=-1;\\
+\text{mode }0:& c=d,\ w=W;\quad(\epsilon,\eta)\in\{++,+-,--\};\\
+\text{mode }1:& c=d,\ w\ge W,\ c\le a+b;\quad\text{four sign pairs};\\
+\text{mode }2:& c=a+b-W,\ W\ge w;\quad\text{four sign pairs}.
+\end{array}
+\]
+In mode 0 an interchange of $f$ and $g$ preserves the system and maps $-+$ to
+$+-$, so three sign pairs suffice: $3+4+4=11$. The systems overlap on
+$w=W$, $c=d$, on $wvu=0$ (both signs), and on all ties among $a,b,c$. The
+condition $a>0$ is not a cone inequality; a cone none of whose rays has
+$a>0$ contains no form.
+
+\begin{remark}[Overcover and genuine example]\label{op:overcover}
+For exclusion it is enough that every nonisometric pair agreeing through the
+cutoff, written in greedy bases, lies in some start and stays in some child at
+every step. Extra points cost nothing: overlaps, the slack between the overcovers
+and the exact modes of Lemma~\ref{op:plane} (mode 2 really has $W>w$, mode 1
+really has $c\le a+b-w$), and pairs that do not agree at all. A genuine example needs
+more: $a>0$ (then Lemma~\ref{op:tests} gives definiteness and the minima on the
+whole start, hence on every convex subset of it), agreement of the complete
+counts through the cutoff on \emph{all} vectors, and a proof of nonisometry
+(a certified first discrepancy or an invariant).
+\end{remark}
+
+\subsection{Omitted rows and the finite window}
+
+\begin{lemma}\label{op:omit}
+Let $f$ (and likewise $g$, with $d\ge c$ in place of $c$) satisfy the start
+conditions, and let $H=\min(3c,c+3b)$. Then every vector in the following rows
+costs strictly more than $H$ at every point with $a>0$:
+\begin{enumerate}
+\item $|z|\ge3$;
+\item $z=0$, $|y|\ge4$, in modes 1 and 2 (in mode 0 all rows with $z=0$ cancel
+exactly, since the planes coincide);
+\item $z\in\{1,2\}$ and $|y|\ge5$.
+\end{enumerate}
+On each remaining row $R(y,z)$ the cost is $ax^2+Lx+B$ with $|L|\le6a$, so for
+$|x|\ge5$ every step outward increases the cost by at least $5a>0$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{op:tests} the projection of $e_3$ to the plane has $q_2(\pi)\le
+(a+b)/4\le b/2$, so the component orthogonal to the plane has squared length at
+least $c-b/2\ge c/2$; a vector with $|z|\ge3$ costs at least $9c/2>3c\ge H$.
+For $z=0$, completing the square gives $(b-w^2/4a)y^2\ge(b-a/4)y^2\ge12b$ for
+$|y|\ge4$, while modes 1 and 2 have $c\le a+b\le2b$, so $H\le c+3b\le5b$. For
+$z\in\{1,2\}$ and $Y=|y|\ge5$, use $|wy+vz|\le a(Y+z)\le b(Y+z)$ and
+$|uyz|\le bYz$:
+\[
+f\ \ge\ cz^2+b\bigl(Y^2-Yz-(Y+z)^2/4\bigr),
+\]
+and the bracket is increasing for $Y>z$, equal to $11$ ($z=1$) and $11/4$ ($z=2$)
+at $Y=5$. So the cost is at least $c+11b>c+3b$, respectively
+$4c+11b/4>3c$. The same bounds hold for $g$ because $d\ge c$ and $H$ uses $c$.
+Finally $|L|=|wy+vz|\le a(|y|+|z|)\le6a$ on the window rows, and
+$\mathrm{cost}(x+1)-\mathrm{cost}(x)=a(2x+1)+L\ge5a$ for $x\ge5$.
+\end{proof}
+
+\begin{remark}[What the finite window guarantees]
+The row bound and the endpoint test play different roles. Take the diagonal form
+$(1,100,101\mid0,0,0)$ on both sides. It satisfies the closed conditions of modes
+1 and 2. Here $H=303$, while $(12,1,0)$ and $(14,0,1)$ cost $244$ and $297$.
+Thus the interval $|x|\le5$ can miss vectors below $H$.
+On an uncancelled row any point beyond that interval costs more than its endpoint.
+The computation checks that this endpoint dominates a retained profile.
+Consequently no such point can contribute at or below the current least level.
+The test is repeated at each node because this level may rise.
+\end{remark}
+
+\subsection{One step on a cone}
+
+A node is a pointed rational cone $\mathcal C$ in the ten coordinates, given by
+its primitive rays. Every cost of a vector of $f$ or of $g$ is a linear form in
+the coordinates; its \emph{profile} is the list of its values on the rays.
+Equal profiles mean equal forms on the span; coordinatewise $\le$ on the rays
+means $\le$ on all of $\mathcal C$.
+
+\begin{lemma}\label{op:step}
+At a node, cancel whole rows of $f$ against whole rows of $g$ whose
+polynomials $ax^2+Lx+B$ agree on the span after $x\mapsto\pm x+t$; count the
+other window rows on $-5\le x\le5$, one vector per antipodal pair, with
+multiplicity $+1$ on $f$ and $-1$ on $g$; add equal profiles; drop zero sums;
+and let $P$ and $M$ be the componentwise minimal profiles with positive and
+negative sum. Suppose (i) some member of $P\cup M$ is $\le3c$ on every ray and
+some member is $\le c+3b$ on every ray, and (ii) the cost of each endpoint
+$x=\pm5$ of each uncancelled row dominates a member of $P\cup M$. Let $X\in
+\mathcal C$ have $a>0$ and let $\ell=\min_{P\cup M}(X)$.
+\begin{enumerate}
+\item Below $\ell$ the counts of $f$ and $g$ at $X$ agree, and at $\ell$ their
+difference is the sum of the multiplicities of the profiles taking the value
+$\ell$ at $X$.
+\item If the counts agree through $\ell$ (for instance through any cutoff
+$T\ge\ell$), then there are $p\in P$ and $m\in M$ with $p(X)=m(X)=\ell\le
+v(X)$ for all $v\in P\cup M$.
+\item The cone $\mathcal C\cap\{p=m,\ p\le v\ \forall v\}$ has smaller
+dimension than $\mathcal C$, since $p\ne m$ as profiles.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+By (i), $\ell\le H$. Cancelled rows contribute nothing at any length. A vector
+outside the window rows costs more than $H$ (Lemma~\ref{op:omit}), except the rows
+$z=0$ of mode 0, which coincide on the two sides and cancel; a vector of an
+uncancelled row beyond $|x|=5$ costs more than the endpoint, which by (ii) is
+at least $\ell$. Every window profile with nonzero sum dominates a minimal one
+of its own sign, so its value at $X$ is at least $\ell$. This proves 1. If the
+counts agree at $\ell$, the profiles at value $\ell$ have total multiplicity
+zero, so both signs occur among them; each dominates a minimal profile of its
+own sign, which then also takes the value $\ell$. This is 2. For 3, a linear
+form that vanishes on all rays vanishes on the span, so $p\ne m$ makes $p=m$ a
+proper hyperplane of the span.
+\end{proof}
+
+Children are the cones in 2 for all pairs $(p,m)$; a point lying on several
+walls belongs to several children, which is harmless. In a child, profiles that
+were distinct may coincide on the smaller span, so everything is recomputed
+from the child's rays; this is the treatment of lower-dimensional faces, and
+cones with no ray having $a>0$ are dropped. Conditions (i) and (ii) are
+checked after the row cancellations at each branch. For a closed cutoff $T$
+the step applies at $X$ when $\ell\le T$, and for an open cutoff when $\ell<T$.
+For agreement through $3c$, condition (i)
+gives this at every branch. For $T=J\le H$ it holds at all but seven branch
+nodes of the certificate tree (Section~\ref{op:jlist}).
+
+\paragraph{One path by hand.} Take the cycle pair of
+Proposition~\ref{op:cycle} with $(a,p,q,h)=(11,1,1,6)$. In the start
+$1{-}{-}$ it is the point $(a,b,c,d,w,v,u,W,V,U)=(11,12,13,13,7,4,7,5,8,5)$,
+i.e.\ $f=(11,12,13\mid7,4,-7)$, $g=(11,12,13\mid5,8,-5)$; reversing $x$ gives
+$Q_+$ and $Q_-$. The certificate path and the least levels at this point are:
+\[
+\begin{array}{lll}
+\text{node }0:& a+b-w=a+d-V=16, & f(1,-1,0)=g(-1,0,1);\\
+\text{node }62:& b+c-u=a+b-W=18, & f(0,1,1)=g(1,-1,0);\\
+\text{node }199:& a+b+c-w-v-u=a+b+d-W-V-U=18, & f(-1,1,1)=g(-1,1,1);\\
+\text{node }277:& a+c+v=a+b+W=28, & f(1,0,1)=g(1,1,0);\\
+\text{node }283:& a+b+w=b+d+U=30, & f(1,1,0)=g(0,1,-1).
+\end{array}
+\]
+Node 284 is a cycle leaf: $c=d$, $w+W=v+V=u+U=12=2h$, $w-W=2p$,
+$v-V=-2r$, $u-U=2q$.
+At each node the displayed pair is the least level at the point, every other
+retained profile is at least as large there, and all five levels are below
+$J=37$, so every cut is forced. Each equation is one of the line coincidences
+of Proposition~\ref{op:cycle}(1). At the leaf,
+Proposition~\ref{op:cycle} gives the first discrepancy $\min(F,B')=38>J$.
+
+\subsection{The triangle reversal}\label{app:cycle}
+
+In the additive convention put, with $b=a+p$, $c=b+q$,
+\[
+Q_+=(a,b,c\mid -(h+p),\,-(h-r),\,-(h+q)),\qquad
+Q_-=(a,b,c\mid -(h-p),\,-(h+r),\,-(h-q)).
+\]
+(Equivalently, edge weights $g_{ij}\ge0$ enter as $-g_{ij}x_ix_j$.) In
+the coordinates of the eleven starts, with $\epsilon=\eta=-1$ and $x\mapsto-x$,
+this is $f=Q_+$, $g=Q_-$ with $(w,v,u)=(h+p,h-r,h+q)$ and
+$(W,V,U)=(h-p,h+r,h-q)$, which is the leaf test $c=d$, $w+W=v+V=u+U=2h$,
+$w-W=2p$, $v-V=-2r$, $u-U=2q$.
+
+\begin{proposition}\label{op:cycle}
+Let $a>0$, $p,q\ge0$, $r\le h$, $h+r\le a$, $3h\le a+b$. Put
+$E=5a-r-2h$, $F=3a+h-q$, $B'=6a+2p-5h$.
+\begin{enumerate}
+\item Both forms have minima $a,b,c$. The axes, the six lattice lines through
+$e_i\pm e_j$ and the line through $(1,1,1)$ have identical counts on both
+sides: on the edges the values are $2a_i-h$ and $2a_{i+1}+h$ for $Q_+$ and
+$2a_{i+1}-h$, $2a_i+h$ for $Q_-$, the same multisets, and $(1,1,1)$ costs $S-3h$.
+\item If $p=0$ (resp.\ $q=0$) the transposition of the first two (resp.\ last
+two) coordinates maps $Q_+$ onto $Q_-$.
+\item $4\det Q_+-4\det Q_-=2pqr$.
+\item If $p,q>0$, the first discrepancy is $\Delta=\min(E,F,B')$ and $Q_-$
+has more vectors there. The three numbers are the least costs of $Q_-$ on
+vectors with exactly two nonzero entries of unequal magnitude, three entries of mixed signs, and
+three entries of one sign not all equal; the corresponding least costs of $Q_+$
+are larger by $\min(q,6p)$, $2\min(p,q)$ and $2\min(p,q)$.
+\item For $p,q>0$: $\Delta>3c$ iff $3p+4q<h<(3a-p-3q)/5$, and $\Delta>J$ iff
+$3p+2q<h<(3a-p-q)/5$. In both ranges the inequalities above hold strictly,
+$E>\min(F,B')$ and $\Delta=\min(F,B')$. The ranges are nonempty iff
+$16p+23q<3a$, respectively $16p+11q<3a$.
+\item $\Delta\le(5F+B')/6=7c/2-(19p+26q)/6<7c/2$, with $F=B'$ at $h=S/6$, which
+lies in the $3c$-range iff $3a>16p+23q$. As $\Delta/c\to7/2$ one has
+$p/c,q/c\to0$ and $h/c\to1/2$; the forms tend to $(1,1,1\mid-\tfrac12,-\tfrac12,-\tfrac12)$
+times $c$, which is positive definite.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Write $\delta=(q,-r,p)$; the weight opposite vertex $i$ is $h\pm\delta_i$, and
+$\sum\delta_i=\sum a_i\delta_i=0$. All weights lie in $[0,a]$ and
+\[
+Q=\sum_i k_ix_i^2+\tfrac12\sum_{i<j}g_{ij}(x_i-x_j)^2,\qquad
+k_i=a_i-h\pm\delta_i/2\ge r/2\ge0 .
+\]
+Hence taking absolute values, subtracting a common constant from positive
+entries and truncating at $1$ or $2$ never increase the cost, because they
+shrink $|x_i|$ and $|x_i-x_j|$.
+
+(1) After absolute values and truncation at one, a vector whose support
+contains $i$ costs at least $a_i$ (pairs: $g\le a$; the triple: $3h\le a+b$),
+so the basis is greedy. The edge values follow from $g_{i,i+1}=h\pm(a_{i+1}-a_i)$.
+(2) is a direct substitution. (3): $Q_+$ has the weights $h+\delta_i$ and
+$Q_-$ the weights $h-\delta_i$. In $4\det=4abc+wvu-au^2-bv^2-cw^2$ the
+weighted squares have equal sums because $\sum a_i\delta_i=0$, and
+$wvu=-\prod(h\pm\delta_i)$, so
+$4\det Q_+-4\det Q_-=\prod(h-\delta_i)-\prod(h+\delta_i)=-2\delta_1\delta_2\delta_3=2pqr$.
+
+(4) Take $p,q>0$. For two nonzero entries of unequal magnitude, absolute
+values, subtraction of their common excess above one and truncation reduce
+the comparison to $(2,1)$. The costs are $4a_i+a_j-2g_{ij}$ for $i\ne j$.
+On $Q_-$ the minimum is $E$ at $(1,3)$. On $Q_+$ the least excess over $E$
+is the smaller of $q$ at $(1,2)$ and $6p$ at $(2,3)$.
+
+With mixed signs, take $i$ to have the exceptional sign. The two incident
+edges contribute nonnegative products of magnitudes, and the binary form on
+the others is convex with positive partial derivatives at $(1,1)$. The minimum
+therefore uses three unit magnitudes. The costs are $S+3h-2g_{jk}=S+h\mp2\delta_i$,
+giving $F$ on $Q_-$ and $F+2\min(p,q)$ on $Q_+$.
+
+For three entries of one sign with unequal magnitudes, reduce to $\{1,2\}^3$
+with at least one entry of each kind. If $i,j$ both carry a two, changing the
+entry at $j$ to one saves $3a_j-2g_{ij}-g_{jk}\ge0$. Doubling just entry $i$
+of $(1,1,1)$ costs $S+3a_i-5h\pm\delta_i$. For $i=1,2,3$ in order, the
+excesses over $B'$ are $(0,4p+2q,2p+4q)$ on $Q_-$ and
+$(2q,2p,4p+4q)$ on $Q_+$. Thus ties between the three types all favour $Q_-$.
+Common vectors may also occur at $\Delta$. For example at
+$(a,p,q,h)=(10,3,1,6)$ both forms have an edge vector of value $\Delta=E=34$.
+
+(5) $F>J\iff h>3p+2q$ and $B'>J\iff5h<3a-p-q$. Then $9p+4q<2a$ gives
+$h<a-2p-q$, i.e.\ $E>J$ and $h+r<a$; $3h<a+b$ follows from $5h<3a-p-q$ because
+$(3a-p-q)/5\le(2a+p)/3$; and
+$(E-F)+(E-B')=a-4p-q>0$. The $3c$ case is identical with $3p+4q$, $3a-p-3q$,
+$16p+23q$ and $h<a-2r$. (6) is the weighted mean of $F$ and $B'$; the limit
+follows from (6) and $\min(3+x,6-5x)\le7/2$ with equality only at $x=1/2$.
+\end{proof}
+
+\subsection{The closed list at \texorpdfstring{$J=c+2b$}{J = c + 2b}}\label{op:jlist}\label{app:J}
+
+\begin{lemma}[The seven nodes; computer-assisted]\label{op:sevennodes}
+In the certificate tree, 9,854 of the 9,861 branch nodes have a retained profile that
+is $\le J$ on every ray. At each of the other seven nodes the least level minus
+$J$ is a single linear function on the node:
+\begin{itemize}
+\item $s$ on the pencil nodes $1{+}{+}.462$, $1{+}{-}.344$ and $1{+}{-}.492$. Their
+cones are spanned by $U$ and $V-dU$ with $d=1,2,1$. Here $sU+tV$ ($t\ge0$,
+$s\ge-dt$) are the node coordinates of the pencils of Table~\ref{tab:volume} (see the end of this section), and the retained profiles minus $J$
+are $s,s+t$ (462) and $s,2s+2t,s+3t$ (344, 492).
+\item $2,4,6,10$ at the listed points of the single rays $2{+}{+}.132$,
+$2{-}{+}.534$, $2{-}{+}.675$ and $2{-}{+}.1178$ (the pairs of Table~\ref{tab:isolated}), and
+proportional along each ray.
+\end{itemize}
+The program reconstructs the signed contributions on each branch from its rows,
+checks the sign and domination requirements of Lemma~\ref{op:step}, and computes
+the stated gaps by evaluating the retained profiles on the generating rays.
+\end{lemma}
+
+\begin{theorem}[Theorem~\ref{thm:J} restated]\label{op:jthm}
+Let two nonisometric lattices agree through $J=c+2b$, where $a,b,c$ are the
+minima of a member with the smaller third minimum. Then $a,b$ are common, and
+up to basis change and interchange the pair is one of:
+\begin{enumerate}
+\item $(Q_+,Q_-)$ with $p,q>0$ and $3p+2q<h<(3a-p-q)/5$; $\Delta=\min(F,B')$;
+\item $s'U_i+t'V_j$ with $s'>t'>0$ on one of the three equal-covolume pencils
+$(U_1,V_1)$, $(U_2,V_2)$, $(U_2,V_3)$ of Table~\ref{tab:volume} (nodes 462, 344, 492);
+$\Delta=J+s'-t'$, the first member has two more vectors;
+\item a positive multiple of one of the four pairs of Table~\ref{tab:isolated} (nodes 132, 534,
+675, 1178), with $d>c$; at the listed scale $\Delta-J=2,4,6,10$, and both sides scale with the multiple.
+\end{enumerate}
+Conversely every listed pair agrees through $J$ with the stated $\Delta$. The
+closed endpoint is necessary: on the rays $s'=t'>0$ of the pencils, on the
+two bounding faces of the nonempty interval in 1, and for
+$j=((6,11,13\mid0,0,3),(6,11,17\mid4,4,-9))$ the first discrepancy is exactly
+$J$, so these pairs agree below $J$ but not through $J$.
+\end{theorem}
+
+\begin{proof}
+$J\ge c$, so Lemmas~\ref{op:line} and \ref{op:plane} apply, and $J\le H$, so
+Lemmas~\ref{op:omit} and \ref{op:step} apply with $T=J$. Follow the pair through the
+certificate tree. At a branch node where some retained profile is $\le J$ on every
+ray the step is forced on the whole node. At the seven other nodes of
+Lemma~\ref{op:sevennodes} it is forced where the least level is $\le J$, and the
+points with least level $>J$, namely $s>0$ (that is, $s'>t'$) on the pencil nodes
+and all of the four rays, agree through $J$ by Lemma~\ref{op:step}(1). Leaves are isometries, which are excluded,
+or cycle leaves, where Proposition~\ref{op:cycle}(5) gives the range in 1.
+On the pencils the endpoint forms are reduced, so Lemma~\ref{op:tests} gives the
+minima on all combinations; $4\det$ agrees as a cubic in $(s,t)$, checked at
+four ratios. In the earlier coordinates, for the counts record each vector by its pair of costs at $U$ and
+$V$ and keep those with cost at $U$ at most $\alpha$ or cost at $V$ at most
+$\beta$, where $(\alpha,\beta)=(25,37),(11,29),(11,23)$. The only nonzero sums
+are $+2$ at $(\alpha,\beta)$ and $-2$ at $(\alpha,\beta')$ with
+$\beta'=38,32,26$, the first value being $\alpha s+\beta t=J+s$. A vector not kept costs more than
+$\alpha s+\beta t$ for all $s,t\ge0$ not both zero. At $t=0$ a transposition
+gives an isometry. The isolated rays are checked by direct counts in their
+Cauchy boxes. The boundary statements follow from Proposition~\ref{op:cycle}(4)
+and the pencil formula at $s=0$, i.e.\ $s'=t'$; for $j$ the counts at $35$ are $4$ and $0$.
+\end{proof}
+
+\begin{remark}[What an open endpoint would lose]
+For agreement below $J$ the list above is incomplete: it must at least gain the
+pencil rays $s'=t'$, the boundary of the range in 1, and $j$, which leaves the tree
+at node $2{+}{-}.1582$, a single ray whose least level equals $J$. At 1,730 of
+the 9,854 forcing nodes no retained profile is strictly below $J$ on every ray,
+so an open-endpoint list would need a region analysis of the kind Section~\ref{sec:Kproof}
+carries out at $K$. The at-most-two conclusion does not need it (next
+paragraph).
+\end{remark}
+
+\paragraph{At most two classes.}
+Since $K\le J\le3c$, either prefix (at $J$ or at $3c$) includes the open prefix below $K$.
+Thus Theorem~\ref{thm:K} supplies the bound for either endpoint convention.
+Its proof uses the cone computations and the triangle formula independently of the list at $J$.
+
+\paragraph{A second integral example.} The pencil $(U_2,V_3)$ at $s'=2$, $t'=1$ (node 492, earlier coordinates $s=t=1$) is
+$f=(9,10,13\mid3,1,6)$, $g=(9,10,13\mid2,6,-1)$, $4\det=4247$ on both sides,
+$K=32$, $J=33$. At $T=34$ the Cauchy boxes are $|x_i|\le1$ for $f$ and
+$|x|\le2$, $|y|,|z|\le1$ for $g$. With $|x|=2$ the minimum in this box is $36$ at $y=z=0$.
+The thirteen pairs
+$\pm x$ with $x\in\{0,\pm1\}^3$ cost
+\[
+\begin{array}{ll}
+f:& 9,10,13,16,17,21,22,23,24,28,29,\mathbf{34},42,\\
+g:& 9,10,13,16,17,21,22,23,24,28,29,37,39,
+\end{array}
+\]
+so the lists agree through $33$ and differ at $34$, where $f$ has $\pm(-1,1,1)$.
+
+\paragraph{Earlier coordinates of the pencils.} With signed additive entries
+and $U_i,V_j$ as in Table~\ref{tab:volume}, the node generators are $U=U_1$, $V=U_1+V_1$ (node
+462), $U=U_2$, $V=U_2+V_2$ (344) and $U=U_2$, $V=U_2+V_3$ (492). A point $sU+tV$
+in the node coordinates is $s'U_i+t'V_j$ with $s'=s+t$, $t'=t$. The first
+differences $25s+37t$, $11s+29t$, $11s+23t$ become $25s'+12t'$, $11s'+18t'$,
+$11s'+12t'$, i.e.\ $\Delta-K=s'$ and $\Delta-J=s'-t'$. The closed $J$ list needs
+$s'>t'$, the list below $K$ only $s'\ge0$, $t'>0$. In $(a,p,q)$ the condition
+$s'>t'$ reads $q>4p$ on the first pencil and $q>2p$ on the other two. The
+certificate stores unsigned entries with sign columns $(\epsilon,\eta)$: nodes 344
+and 492 have $\eta=-1$, so the $U$-entry of $g$ is stored as $0$ or $1$ where
+Table~\ref{tab:volume} has $0$ or $-1$.
+
+\subsection{What depends on computation}
+By hand: Lemmas~\ref{op:greedy}--\ref{op:step}, Proposition~\ref{op:cycle}, the endpoint
+statements, the smallest example. By exact computation: the certificate tree (that
+every branch node passes Lemma~\ref{op:step}(i)--(ii) and that every link and leaf
+is correct, the subject of the portable reader); the split $9{,}854+7$; the
+seven node descriptions; the pencil tables; the four ray counts. A matching
+digest only shows agreement with a file. That the right cases were generated
+rests on the eleven systems above and on Lemma~\ref{op:step}.
+\section{Regions, joins, equal covolume and coefficient regions}\label{app:regions}
+
+
+
+\subsection{The two recovered minima}
+
+Conventions are those of Section~\ref{sec:conv}; two distinct classes are \emph{neighbours} if their
+lists agree below $K_{\min}=\min(K_L,K_M)$.
+
+\begin{lemma}[Recovery]\label{lf:recover}
+If the lists of $L$ and $M$ agree below $K_{\min}$, then $a_L=a_M$ and $b_L=b_M$.
+With $c=\min(c_L,c_M)$ and $d=\max(c_L,c_M)$ one has $K_{\min}=a+b+c$, and the lists
+agree through $c$.
+\end{lemma}
+
+\begin{proof}
+Put $a=\min(a_L,a_M)$. Since $K_X\ge3a_X\ge3a>a$ for both members, the value $a$ lies
+below $K_{\min}$. The side attaining $a$ has a vector of that length, so the other side
+has one too and $a_L=a_M=a$. Remove from both lists the values $k^2a$ $(k\ge1)$, each
+twice: these are the lengths of all multiples of one shortest line. On each side what
+remains are the lengths of vectors independent of the chosen shortest vector, whose
+least value is that side's second minimum. Put $b=\min(b_L,b_M)$; then $b\le b_X<K_X$
+for both $X$, so $b$ lies below $K_{\min}$ and the reduced lists agree there. Hence
+$b_L=b_M$. The remaining statements follow from $K_X=a+b+c_X$ and $c<K_{\min}$.
+\end{proof}
+
+Agreement through $c$ alone need not determine the competitor's third minimum $d$.
+In this appendix the \emph{reference} is the member with smaller third minimum, with either
+member allowed in a tie. Lemma~\ref{op:plane} gives the starting systems of
+Section~\ref{sec:starts}. Start~0 imposes no relation between $c$ and $a+b$.
+By Lemma~\ref{op:tests}, at each point of a start with $a>0$ the indicated bases are
+greedy, whether or not the two lists agree.
+
+\paragraph{Changes of reduced basis.} By Lemma~\ref{lem:columns} such a change has entries in $\{-1,0,1\}$.
+
+
+Up to the overall sign there are $3{,}480$ matrices with entries in $\{-1,0,1\}$ and
+determinant $\pm1$ ($6{,}960$ in all). An isometry between two reduced presentations is
+such a matrix, so a search over this list is complete for them. On every side used below
+the third minimum of the common lattice happens to satisfy $c_L\le a+b$ on all rays (a
+computed fact); the lemma does not need it.
+
+\subsection{Stopping regions at the cutoff}
+
+\begin{lemma}[Strictness at the sum of the rays]\label{lf:sum}
+Let $\phi_1,\dots,\phi_m$ be linear and nonnegative on the cone $C$ generated by
+$r_1,\dots,r_k$. Some point of $C$ has all $\phi_i>0$ if and only if
+$\phi_i(r_1+\dots+r_k)>0$ for every $i$.
+\end{lemma}
+
+\begin{proof}
+If $\phi_i(x)>0$ at $x=\sum\lambda_jr_j$, some $\phi_i(r_j)>0$, so
+$\phi_i(\sum r)\ge\phi_i(r_j)>0$. Conversely take $x=\sum r_j$.
+\end{proof}
+
+Use the ten coordinates $(a,b,c,d,w,v,u,W,V,U)$ of Section~\ref{sec:starts}. The certificate
+of Section~\ref{sec:tree} is a finite tree of rational cones for each of the eleven starts. An ordinary
+branch node $N$ carries retained signed profiles $P_N,M_N$ (linear forms that are lengths
+of uncancelled vectors). Every nonzero signed profile in the window dominates
+a retained profile of its own sign. Omitted rows above $H=\min(3c,c+3b)$ cannot
+affect the current minimum. Within a retained row the tails cost strictly more
+than its endpoints, hence more than the current minimum by Lemma~\ref{op:step}.
+The children impose $p=m$, $p\le v$ for all retained $v$, one cut for each
+$(p,m)\in P_N\times M_N$. The leaves give an isometry or the triangle identities.
+Here $H\ge K$ since $2c\ge a+b$ and $2b\ge a$.
+
+\begin{proposition}[Stopping regions]\label{lf:regions}
+For a branch node $N$ with cone $C_N$ put
+\[
+ R^{\mathrm o}_N=C_N\cap\{f\ge K:\ f\in P_N\cup M_N\},\qquad
+ R^{\mathrm c}_N=C_N\cap\{f>K:\ f\in P_N\cup M_N\}.
+\]
+A pair with $a>0$ in $C_N$ that agrees below $K$ lies in $R^{\mathrm o}_N$ or in a child of
+$N$; a pair that agrees through $K$ lies in $R^{\mathrm c}_N$ or in a child. At a cycle leaf
+the corresponding sets are $\{E,F,B'\ge K\}$ and $\{E,F,B'>K\}$ with $p,q>0$, where
+$E=5a-p-q-2h$, $F=3a+h-q$ and $B'=6a+2p-5h$.
+\end{proposition}
+
+\begin{proof}
+If every retained profile is $\ge K$ at the point, every uncancelled vector has length
+$\ge K$ by domination and the omission bound, so the lists agree below $K$. Otherwise the
+least retained level $t^*<K$ is attained by a retained profile of each sign that occurs
+there. Agreement at $t^*$ forces both signs, so a retained positive $p$ and a retained
+negative $m$ satisfy $p=m=t^*\le v$ for every retained $v$: the point lies in that child.
+For the closed endpoint replace $<K$ by $\le K$. At a cycle leaf the first difference is
+$\min(E,F,B')$ (Section~\ref{sec:cycle}), and $p,q>0$ is exactly the nonisometric case.
+\end{proof}
+
+The weak region is obtained by cutting $C_N$ with $f-K\ge0$; the strict test is
+Lemma~\ref{lf:sum} applied to $a$ and to all $f-K$. Recomputing every node of the tree from
+its parent with an independent cone-cutting program, and then the regions, gives the
+following.
+
+\begin{center}\small
+\begin{tabular}{lrrrrrrrr}\toprule
+Input & regions & isometric & kept & dim 1 & dim 2 & dim 3 & dim 4 & cycle sectors\\\midrule
+below $K$ & 1{,}186 & 1{,}016 & 170 & 107 & 56 & 6 & 1 & 7\\
+through $K$ & 128 & 0 & 128 & 72 & 49 & 6 & 1 & 7\\\bottomrule
+\end{tabular}
+\end{center}
+
+Here \emph{isometric} means that one unimodular map identifies $f$ and $g$ on every ray.
+All kept ordinary regions have independent rays. At the sum of the rays of each kept region
+the two forms are nonisometric. Exactly 245 branch nodes lack a profile bounded by $K$ on
+all rays, and 128 of these admit the strict inequalities. Of the 27{,}691 potential cuts,
+5{,}108 have no point with $a>0$. The two passes at $K$ both check the line profiles and
+the remaining 22{,}583 links.
+
+\subsection{At most one neighbour}
+
+\begin{theorem}[One neighbour; Theorem~\ref{thm:K}(2) restated]\label{lf:graph}
+Every isometry class of lattices has at most one neighbour. Equivalently, for every lattice
+$L$ at most one class other than that of $L$ has a list agreeing with that of $L$ below
+$K_L$.
+\end{theorem}
+
+The two formulations are equivalent, and both are equivalent to a third that is the one
+actually computed.
+
+\begin{proposition}\label{lf:equiv}
+Consider the statements: (G) every class has at most one neighbour; (P) for every $L$ at
+most one other class agrees with $L$ below $K_L$; (P$'$) for every $m$ at most one other
+class $X$ with $c_X\ge c_m$ agrees with $m$ below $K_m$. Then (G), (P) and (P$'$) are
+equivalent.
+\end{proposition}
+
+\begin{proof}
+A class agreeing with $L$ below $K_L$ agrees below $K_{\min}\le K_L$, so (G) implies (P),
+and (P) implies (P$'$). Assume (P$'$) and let $L$ have neighbours $Y\ne Z$. Let $m$ be the
+member of $\{L,Y,Z\}$ with the least $K$; by Lemma~\ref{lf:recover} it has the least third
+minimum. If $m=L$, both $Y$ and $Z$ agree with $L$ below $K_L$. If $m=Y$, then $L$ agrees with
+$Y$ below $K_Y$ and $Z$ agrees with $L$ below $\min(K_L,K_Z)\ge K_Y$, so $L$ and $Z$ both agree
+with $Y$ below $K_Y$. Either way (P$'$) fails for $m$. The case $m=Z$ is symmetric.
+\end{proof}
+
+\paragraph{The join.} A \emph{side} is a kept region (or cycle sector) together with the
+role of the common lattice $L$: $f$ or $g$. For a side, a basis change $T_0$ from the
+$3{,}480$ matrices and a target side, put
+\begin{itemize}
+\item the \emph{face}: the rays of the source on which the lengths of $L$ at the columns
+of $T_0$ are $a$, $b$ and the third minimum of $L$ in that role. On the source these
+excesses are nonnegative in sequence (the second where the first vanishes, the third
+where both vanish), checked on every ray; the strict conditions of the source must hold
+at the sum of the face rays;
+\item the \emph{intersection}: the cone of $(\lambda,\mu)\ge0$ with
+$\sum\lambda_iT_0^{t}G_L(r_i)T_0=\sum\mu_jG_L(s_j)$ (six homogeneous equations, $r_i$ the
+face rays, $s_j$ the target rays), kept if $a>0$ and the strict conditions of both sides
+hold at the sum of its rays (Lemma~\ref{lf:sum}).
+\end{itemize}
+A kept intersection is a \emph{hit}. Strict conditions are $a>0$ for an ordinary region
+below $K$, and also $f>K$ for its profiles through $K$; for a cycle sector $a,p,q>0$, and
+also $E,F,B'>K$ through $K$.
+
+\begin{proof}[Proof of Theorem~\ref{lf:graph}]
+Let $L$ have neighbours $M_1\not\cong M_2$. By Proposition~\ref{lf:regions} each pair
+$(L,M_i)$, in reduced bases with its reference first, is a point $x_i$ with $a>0$ of a kept
+region or cycle sector, on the side where $L$ has its actual role. Pairs at an isometry leaf
+or in a uniformly isometric region would have $M_i\cong L$. The two presentations of $L$
+are related by a basis change $T_0$ with entries in $\{-1,0,1\}$ (Lemma~\ref{lem:columns}).
+Then $x_1$ lies on the face of $T_0$, $(x_1,x_2)$ lies in the intersection with the strict
+conditions true there, and by Lemma~\ref{lf:sum} the comparison is a hit. On every hit the
+computation provides one unimodular $M$ with $M^{t}G_{P_1}M=G_{P_2}$ on every ray of the
+intersection ($P_i$ the partner on side $i$); this identity is linear, so it holds at
+$(x_1,x_2)$ and $M_1\cong M_2$.
+\end{proof}
+
+\begin{center}\small
+\begin{tabular}{lrrrrrrrr}\toprule
+Input & sides & faces & comparisons & hits & identity & other map & no map & needed hits\\\midrule
+through $K$ & 270 & 1{,}440 & 388{,}800 & 2{,}488 & 1{,}580 & 908 & 0 & 975\\
+below $K$ & 354 & 2{,}072 & 733{,}488 & 3{,}650 & 2{,}342 & 1{,}308 & 0 & 1{,}406\\\bottomrule
+\end{tabular}
+\end{center}
+
+The last column counts the hits between sides allowed by (P$'$): every mode~0 or~1 side in
+both roles and every mode~2 side in the role $f$ ($147$ and $193$ sides). Joining every side
+in both roles proves (G) directly; joining only these sides proves (P$'$), hence (G) by
+Proposition~\ref{lf:equiv}. Both computations succeed.
+
+\paragraph{Presentations, overlaps and pairs.} A hit compares two \emph{presentations} of one
+lattice $L$, i.e.\ points of two sides related by $T_0$. Three kinds occur.
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Input & same presentation & isometric overlap & nonisometric pair\\\midrule
+through $K$ & 270 & 1{,}170 & 1{,}048\\
+below $K$ & 354 & 1{,}900 & 1{,}396\\\bottomrule
+\end{tabular}
+\end{center}
+A \emph{same presentation} hit uses the same side twice with $T_0=I$.
+An \emph{isometric overlap} has one map identifying $L$ and its partner on the
+whole intersection. These include all hits in which $L$ has different roles on
+the two sides ($672$ through $K$, $1{,}040$ below $K$). In the remaining column
+$L$ and its partner are nonisometric at the sum of the intersection rays.
+Each comparison still identifies the two presentations of the partner.
+
+Among the open hits, $2{,}988$ give one ray and $1{,}624$ have image dimension
+smaller than the source face. Here we measure dimension after mapping the coefficients
+$(\lambda,\mu)$ to the two ten-coordinate points. On a nonsimplicial sector different
+coefficients can describe the same point. In ten open hits the coefficient cone
+even has dimension \emph{greater} than the number of source face rays.
+The join keeps all these intersections.
+
+\paragraph{A changed basis is necessary.} The lattice $L=(6,9,10\mid6,4,-4)$ has $w=a$, so
+$e_1-e_2$ is a second vector of length $b$. In the basis $e_1,\ e_1-e_2,\ e_3$ it reads
+$(6,9,10\mid6,4,8)$. With the partner $M=(6,9,9\mid4,5,-3)$ (reference, $K_M=24$) the two
+presentations of the pair lie in different regions of starts $2{-}{-}$ and $2{-}{+}$, with
+$L$ in the role $g$ in both. The lists of $L$ and $M$ agree through $24$ and first differ at
+$25$, with counts $0:2$; $4\det L=1{,}464$ and $4\det M=1{,}461$. Only the basis change
+$T_0$ (columns $e_1$, $e_1-e_2$, $e_3$) shows that the two regions carry one partner, not
+two.
+
+\paragraph{A shorter common prefix cannot replace the join.} If $L$ has neighbours $M_1,M_2$,
+then $M_1$ and $M_2$ are only known to agree below $\min(K_L,K_{M_1},K_{M_2})$, which is
+smaller than $\min(K_{M_1},K_{M_2})$ whenever $L$ has the strictly smallest third minimum.
+Below such a shorter cutoff three classes can share a list. The forms $P,Q,R$ of Section~\ref{sec:twomin} at $n=8$,
+\[
+P=(7,8,8\mid5,6,7),\quad Q=(7,8,8\mid6,6,-1),\quad R=(7,8,9\mid7,1,-7),
+\]
+have $4\det=1{,}171,1{,}173,1{,}175$, agree below $20$, and differ there with counts $2,0,0$
+(and $Q,R$ at $21$). Their own cutoffs are $K=23,23,24$, so no two of them are neighbours. With the
+weak rule $a/2+b+c$ the cutoffs are $19.5,19.5,20.5$: every pair agrees below the smaller
+cutoff of the two, $P$'s own prefix leaves three classes, and $R$'s own prefix below $20.5$
+already separates $P$ while keeping $Q$. So the uniqueness must come from the two
+presentations of the common lattice, each at its own pair cutoff, which is what the join
+uses.
+
+\subsection{Equal covolume at the open cutoff}\label{app:volume}
+
+\begin{theorem}[Equal covolume; Theorem~\ref{thm:volume} restated]\label{lf:eqvol}
+Up to basis changes and interchange of the members, every nonisometric pair of equal
+covolume whose lists agree below $K_{\min}$ is one of the following, with $s\ge0$, $t>0$:
+\[
+ sU_1+tV_1,\qquad sU_2+tV_2,\qquad sU_2+tV_3,\qquad tX,\qquad tY ,
+\]
+where each letter is a pair of forms (reference first):
+\begin{center}\small
+\begin{tabular}{lll}\toprule
+& reference & competitor\\\midrule
+$U_1$ & $(7,7,10\mid1,2,4)$ & $(7,7,10\mid1,4,2)$\\
+$V_1$ & $(3,4,5\mid1,1,2)$ & $(3,4,5\mid0,2,1)$\\
+$U_2$ & $(3,3,4\mid1,0,2)$ & $(3,3,4\mid1,2,0)$\\
+$V_2$ & $(5,6,7\mid3,1,4)$ & $(5,6,7\mid2,4,-1)$\\
+$V_3$ & $(3,4,5\mid1,1,2)$ & $(3,4,5\mid0,2,-1)$\\
+$X$ & $(8,13,15\mid4,3,6)$ & $(8,13,15\mid1,6,-3)$\\
+$Y$ & $(5,11,14\mid1,1,-5)$ & $(5,11,15\mid2,3,-6)$\\\bottomrule
+\end{tabular}
+\end{center}
+If the lists agree through $K_{\min}$, the list is the pencils with $s>0$ and $tX$.
+\end{theorem}
+
+\begin{proof}
+By Proposition~\ref{lf:regions} the pair lies in a kept region or a cycle sector. On a
+cycle sector $4\det Q_+-4\det Q_-=2pq(p+q)>0$. Every kept region has independent rays, so
+$D(\lambda)=4\det f-4\det g$ is a homogeneous cubic in the ray coefficients. In each of the
+170 kept regions all its monomial coefficients (including $\lambda_i^3$ and
+$\lambda_i^2\lambda_j$) have one sign: negative in 158, positive in one, and all zero in 11.
+A sum of terms of one sign vanishes exactly when every term does, so on $\lambda\ge0$ the
+zeros of $D$ are the faces whose support contains no monomial with a nonzero coefficient.
+There are 31 maximal such faces with $a>0$ somewhere. On 20 of them one unimodular map
+identifies $f$ and $g$ on every ray. The other 11 are the 11 regions where $D\equiv0$:
+$\{U_1,V_1\}$, $\{U_2,V_3\}$, $\{U_2,V_2\}$, $X$, the single rays $V_1$ (twice), $V_3$
+(twice) and $Y$ (three times). Subfaces of an isometric face are isometric, and $U_1$, $U_2$
+alone are isometric (interchange of the first two coordinates). For the closed endpoint
+apply the strict conditions on these regions: they hold exactly for $s>0$ and on $X$, by the
+first differences below.
+\end{proof}
+
+\begin{proposition}[First differences]\label{lf:firstdiff}
+On $sU+tV$ with $s\ge0$, $t>0$ the first difference is $25s+12t$, $11s+18t$ and $11s+12t$
+for the three pencils, with the reference ahead by two vectors; the excess over $K$ is $s$.
+On $tX$ it is $37t$ (counts $2:0$, $K=36t$), and on $tY$ it is $30t$ (counts $2:4$), while
+the two cutoffs are $30t$ and $31t$.
+\end{proposition}
+
+\begin{proof}
+On a pencil every vector $x$ has an endpoint cost pair $(\N_U(x),\N_V(x))$ on each side, and
+its cost at $(s,t)$ is $s\N_U(x)+t\N_V(x)$. For the claimed term $(A^*,B^*)$ enumerate on both
+sides the union of the two ellipsoids $\N_U\le A^*$ and $\N_V\le B^*$, inside the boxes
+$|x_i|^2\le A^*(G_U^{-1})_{ii}$ and $|x_i|^2\le B^*(G_V^{-1})_{ii}$. The only cells with
+nonzero net count are
+\[
+(25,12){:}{+}2,\ (25,13){:}{-}2;\qquad (11,18){:}{+}2,\ (11,21){:}{-}2;\qquad
+(11,12){:}{+}2,\ (11,15){:}{-}2 .
+\]
+A vector outside the union has $\N_U>A^*$ and $\N_V>B^*$, so it costs more than
+$sA^*+tB^*$ at every $(s,t)\ne0$, including both endpoints. For $t>0$ the positive cell is
+the least nonzero cell. At $s=0$ the union contains every vector with $\N_V\le B^*$, so the
+first difference there is $B^*t$, the open-only endpoint ($\Delta=K$). At $t=0$ the pair is
+$U$ alone, an isometry. The two determinants agree as cubics in $(s,t)$, and both endpoint
+forms are reduced with the indicated minima, hence so is every positive combination. On the
+reference, $K=24s+12t$, $10s+18t$ and $10s+12t$, so $\Delta-K=s$. For $X$ and $Y$ the counts
+come from complete enumeration in the inverse-diagonal boxes; $4\det X=5{,}667$ and
+$4\det Y=2{,}925$ on both sides.
+\end{proof}
+
+\begin{corollary}[Known covolume, by the reference's minima; Corollary~\ref{cor:endpoints} restated]\label{lf:knownvol}
+Let $L$ have minima $a,\ b=a+p,\ c=b+q$. With the covolume given, a closed prefix of $L$
+through $K$ determines $L$ whenever $(a,p,q)$ satisfies none of the following conditions
+\begin{center}\small
+\begin{tabular}{lll}\toprule
+condition & worst-case excess over $K$ & realized by\\\midrule
+$q>p>0,\ 3a=2p+7q$ & $(q-p)/3$ & $\tfrac{q-p}{3}U_1+pV_1$\\
+$q>p>0,\ a=2p+3q$ & $q-p$ & $(q-p)U_2+pV_2$\\
+$q>p>0,\ a=3q$ & $q-p$ & $(q-p)U_2+pV_3$\\
+$(a,p,q)\in\R_{>0}(8,5,2)$ & $a/8$ & $tX$\\\bottomrule
+\end{tabular}
+\end{center}
+On a listed triple the closed prefix through $K$ plus the excess always suffices, and some
+pair with these minima needs exactly that much. An open prefix below $K$ determines $L$
+whenever $(a,p,q)$ satisfies none of the four conditions and is not a positive multiple of
+$(3,1,1)$, $(5,1,1)$ or $(5,6,3)$. For each of the four rows in the table an open
+rule valid for all lattices with those minima must exceed $K$ plus the stated excess.
+On the three additional rays an open rule must exceed $K$. For $Y$ only its smaller
+member has the listed minima.
+\end{corollary}
+
+\begin{proof}
+A competitor agreeing with $L$ through (or below) $K_L$ agrees below $K_{\min}$, so the pair
+is in Theorem~\ref{lf:eqvol}. On the pencils both members have the triple
+$(7s+3t,t,3s+t)$, $(3s+5t,t,s+t)$, $(3s+3t,t,s+t)$; solving gives the conditions and
+$s=(q-p)/3$, $q-p$, $q-p$. The three values $(7q+2p)/3<3q<3q+2p$ are distinct for $q>p>0$,
+and $X$ has $q<p$. The ends $s=0$ give $(3,1,1)$ twice and $(5,1,1)$. For $Y$ the member with
+$c=14t$ has triple $t(5,6,3)$ and $\Delta=K$; the member with $c=15t$ has $t(5,6,4)$, and its
+own prefix below $31t$ already separates. These are worst cases over all lattices with the
+given minima; an individual lattice may be identified earlier.
+\end{proof}
+
+\subsection{Coefficient regions}
+
+Write a rule as $T=\alpha a+\beta b+\gamma c=Aa+Bp+Cq$ with
+$(A,B,C)=(\alpha+\beta+\gamma,\beta+\gamma,\gamma)$. The rows are
+\[
+\begin{array}{lll}
+a_0:\ A\ge3 & b_0:\ B\ge2 & c_0:\ C\ge1\\
+a_1:\ 2A\ge7 & v:\ 3A+C\ge11 & r:\ 23A+3C\ge78\\
+s:\ 16A+3B\ge57 & i:\ 10A+7B+4C\ge57 & j:\ 6A+5B+2C\ge35\\
+k:\ 24A+3B+18C\ge109 . & &
+\end{array}
+\]
+
+\begin{theorem}[Coefficient regions; Theorem~\ref{thm:regions} restated]\label{lf:coef}
+For a closed prefix through $T$ of the given lattice, each of the following conclusions holds
+uniformly exactly when the listed rows hold. For an open prefix below $T$ the last column is
+required in addition. In the last row the conclusion is agreement \emph{through} $3c$ in both
+cases.
+\begin{center}\small
+\begin{tabular}{lll}\toprule
+conclusion & rows & extra for open input\\\midrule
+at most two classes & $a_0,b_0,c_0$ & none\\
+isometry, covolume given & $a_0,b_0,c_0,v$ & none\\
+isometry & $a_1,b_0,c_0,i$ & $i,j$ strict\\
+agreement through $3c$ & $a_0,b_0,c_0,v,i,j,k,r,s$ & $i,j,k$ strict, and $r$ or $s$ strict\\\bottomrule
+\end{tabular}
+\end{center}
+The regions have $1,2,3,10$ vertices, recession cone the positive orthant, and the vertices
+\[
+(3,2,1);\quad (3,2,2),(\tfrac{10}{3},2,1);\quad
+(\tfrac72,2,2),(\tfrac72,\tfrac{18}{7},1),(\tfrac{39}{10},2,1);
+\]
+and in the last row
+\[
+\begin{gathered}
+(3,3,3),\quad (\tfrac{90}{29},\tfrac{71}{29},\tfrac{64}{29}),\quad
+(\tfrac{22}{7},\tfrac{47}{21},\tfrac{52}{21}),\quad (\tfrac{51}{16},2,\tfrac{47}{16}),\\
+(\tfrac{45}{14},\tfrac{136}{49},\tfrac{19}{14}),\quad
+(\tfrac{331}{102},\tfrac{142}{51},\tfrac{43}{34}),\quad (\tfrac{10}{3},\tfrac{11}{3},1),\\
+(\tfrac{239}{69},\tfrac{181}{69},1),\quad (\tfrac72,2,2),\quad (\tfrac{39}{10},2,1).
+\end{gathered}
+\]
+\end{theorem}
+
+\begin{proof}[Necessity]
+For $a_0$, take $P$ from the triple in Section~\ref{sec:twomin} as reference.
+Here $(a,p,q)=(n-1,1,0)$ and three classes agree below $3n-4$.
+With covolume given, use the second pair of Section~\ref{sec:families} with
+$\Delta=3m-12$. Both obstructions tend after scaling to $(1,0,0;3)$.
+
+For $b_0,c_0$ take $ax^2+by^2+cz^2+uyz$ with $u=0,a/8,a/4$.
+The reduced inequalities hold and the determinants differ.
+Only vectors with $yz\ne0$ can distinguish the lists. Their least cost
+is $b+c-u$, by minimizing first in $x$ and then in the two magnitudes
+$|y|,|z|\ge1$. The latter quadratic is convex with positive partial derivatives
+at $(1,1)$ for the favourable signs. Take $a\to0$ with $b=c=1$, or $a=b\to0$
+with $c=1$. Each triple agrees below $b+c-a/4$ and splits by $3c$.
+
+For equal volume in the same limits choose $0<e<1/8$ and use
+\[
+ a(x+ey+ez)^2+(b-ae^2)y^2+(c-ae^2)z^2\ \pm eayz .
+\]
+Both forms are reduced and the shear exhibits equal determinants. If $|yz|=1$,
+$x=0$ minimizes the first term and the two minima are $b+c-2ae^2-ea$
+and $b+c+2ae^2-ea$. For $|yz|>1$ set $\eta=e^2+e/2<5/64$.
+The cost is at least $(b-a\eta)y^2+(c-a\eta)z^2\ge b+c+(3-5\eta)a>b+c$.
+This proves the claimed limiting obstructions also with covolume given.
+
+For $v$ use $sU_2+tV_2$ with $s/t\to\infty$ and $(a,p,q,\Delta)/s\to(3,0,1,11)$.
+For $a_1$ the cycle with $a=2n-1$, $p=q=1$ and $h=n$ has $\Delta=7n-4$.
+The literal witnesses $i,j,k$ of Table~\ref{tab:witnesses} have $\Delta<3c$ by
+complete counts in the boxes of Remark~\ref{rem:box}.
+For $r,s$ take cycles $(a,p,q,h)=(23n-1,1,3n,12n)$ and $(16n,3n,1,9n)$.
+Substitution gives $\Delta=78n-4<3c$ and $57n-1<3c$, respectively, tending
+after division by $n$ to the two rows. For open input the literal witnesses
+force strictness where applicable. Simultaneous equality on $r,s$ forces
+$T=135$ at $(39,3,3,21)$, where $\Delta=3c=135$.
+\end{proof}
+
+\begin{proof}[Sufficiency]
+Every row implies $T\ge K$ since $T-K=(A-3)a+(B-2)p+(C-1)q$; the first row is then
+Theorem~\ref{lf:graph}. As $C\ge1$, $T$ increases with $c$, so it suffices to treat the
+reference (the member with the smaller $c$). For the last row, agreement through three
+times the smaller third minimum forces $c=d$ (Theorem~\ref{thm:3c}), so the conclusion
+transfers to the member with the larger third minimum.
+
+\emph{Covolume.} By Theorem~\ref{lf:eqvol} only the listed pairs remain. At both vertices
+$T(U)\ge\Delta_U$ and $T(V)>\Delta_V$ for each pencil, and $T>\Delta$ on $X$ and $Y$ (for
+instance $3A+C\ge11=\Delta_{U_2}$ and $5A+B+C\ge19>18=\Delta_{V_2}$). So $T>\Delta$ for
+$t>0$ and no strictness is needed.
+
+\emph{Isometry and $3c$.} Write $(A,B,C)=\sum\theta_kv_k+(\alpha',\beta',\gamma')$ with
+vertices $v_k$, $\theta\ge0$, $\sum\theta_k=1$ and $(\alpha',\beta',\gamma')\ge0$. For any
+linear $f$, $T-f=\sum\theta_k(T_{v_k}-f)+\alpha'a+\beta'p+\gamma'q$. Take a nonisometric pair
+agreeing through (or below) $T$. Follow a child containing the point whenever one exists,
+even for an unmeasured minimum. The dimension drops at every such step, so
+Proposition~\ref{lf:regions} gives a kept region $R$ at a node $N$ with no child
+containing the point, or a cycle. In the first case the least
+retained profile $f$ at the point is not cancelled, so $\Delta=f$ there. The point lies in
+the minimal-profile cone $R\cap\{g\ge f\}$. These cones number 250, and on each one
+$T_{v_k}\ge f$ holds on every ray for every vertex of the isometry and $3c$ regions. Hence
+$T\ge\Delta$, a contradiction for closed input. For open input equality needs $T_{v_k}=f$ at
+every active vertex. The nonisometric equality faces have $(a,p,q,f)$ proportional to
+$(10,7,4,57)$ or $(6,5,2,35)$, and in the $3c$ row also to $(24,3,18,109)$; then $T=f$
+forces $i$, $j$ or $k$ to be an equality, which the strict conditions exclude. On the cycle
+cone $\{a,p,q,h\ge0,\ E,F,B'\ge K\}$ take $f$ equal to the minimum of $E,F,B'$ on each of its
+three minimum cones, with $f\le3c$ in the last row. The vertex tests pass. In the isometry row
+no equality face has $a,p,q>0$; in the $3c$ row only the vertices $(3,3,3)$ and
+$(90,71,64)/29$ admit one, both with $r$ and $s$ tight. Since $a,p,q>0$ there, equality needs
+a zero recession part and only these two vertices active, so one strict condition among $r,s$
+suffices. Finally $2j$ is the sum of $i$, $2A\ge7$ and $3B\ge6$, so $j$ is redundant in the
+isometry row and strict whenever $i$ is.
+\end{proof}
+
+\begin{corollary}[Rules in $b$ and $c$; Corollary~\ref{cor:twomin} restated]\label{lf:twomin}
+For $T=\beta b+\gamma c$ put $(A,B,C)=(\beta+\gamma,\beta+\gamma,\gamma)$. The rows become
+$\gamma\ge1$ and, respectively, $\beta+\gamma\ge3$; $\beta+\gamma\ge3$, $3\beta+4\gamma\ge11$;
+$\beta+\gamma\ge\tfrac72$; and $\beta+\gamma\ge3$, $3\beta+4\gamma\ge11$,
+$23\beta+26\gamma\ge78$, $27\beta+45\gamma\ge109$. In the last two rows $i$ and $j$ then hold
+strictly: with $S=\beta+\gamma$, $17S+4\gamma=4(3S+\gamma)+5S\ge59>57$ and
+$11S+2\gamma=2(3S+\gamma)+5S\ge37>35$ in the last row, and $S\ge\tfrac72$, $\gamma\ge1$ give
+the same in the isometry row. The
+vertices $(\gamma,\beta)$ are $(1,2)$; $(1,\tfrac73)$, $(2,1)$; $(1,\tfrac52)$; and
+$(1,\tfrac{64}{27})$, $(\tfrac{10}{9},\tfrac{59}{27})$, $(\tfrac{19}{14},\tfrac{13}{7})$,
+$(3,0)$. With open input the last row also needs $27\beta+45\gamma>109$ and
+$(\gamma,\beta)\ne(3,0)$. Thus $c+\tfrac{64}{27}b$ and $\tfrac{10}{9}c+\tfrac{59}{27}b$ (row $k$
+tight: the pair with $\Delta=109$) and $3c$ (rows $r,s$ tight: the cycle at $135$) work only
+for closed input, while $\tfrac{19}{14}c+\tfrac{13}{7}b$ works for both.
+\end{corollary}
+
+\begin{remark}[Envelopes]
+Sufficiency is pointwise for each given lattice, so the least of several admissible rules is
+admissible; for closed input the least of the vertex rules is the envelope of
+Corollary~\ref{cor:envelopes}. For open input an envelope may be used only over vertices that satisfy the open
+conditions: the infimum over a non-closed region is not itself an admissible rule at a
+forbidden vertex. An envelope bounds every uniform linear rule from below at each
+$(a,p,q)$; it does not say that a given lattice needs that much of its list.
+\end{remark}
+
+\paragraph{What is computed and what is taken as input.} The following are computed with exact integer
+arithmetic: all node cones of the certificate tree from their parents, the regions at $K$, the isometry
+resolution, both joins, the determinant cubics and their zero faces, the pencil cells, the coefficient
+vertices, the $250$ cones and the cycle cone, and every literal witness. Taken as inputs: the profile lists
+of the certificate (Section~\ref{sec:tree}), the omission bounds (Lemma~\ref{op:omit}), the first difference
+$\min(E,F,B')$ of the triangle reversal (Section~\ref{sec:cycle}), the reduced-form tests
+(Lemma~\ref{op:tests}) and the implication from agreement through $3c$ to $c=d$ (Theorem~\ref{thm:3c}).
+
+\section*{Disclosure}
+The author used OpenAI Codex, Claude and AI assistants named Opus, L-Fable, Neon and Fable522 for research,
+proofs, code, testing, writing and internal review. Separate implementations checked the finite data. This
+preprint has no independent human referee report.
+
+\begin{thebibliography}{9}\small
+\bibitem{L} Changxia Lin, \emph{Finite truncated lattice-length data on three-dimensional flat tori}, preprint,
+version~1, 26 October 2026, Valency Hub,
+\url{https://hub.valency.io/works/W_fhfdxd9x_v1}.
+\bibitem{S} A.~Schiemann, \emph{Ternary positive definite quadratic forms are determined by their theta series},
+Math.\ Ann.\ \textbf{308} (1997), 507--517, \href{https://doi.org/10.1007/s002080050086}{doi:10.1007/s002080050086}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,58 @@
+# Expected transcripts for the portable ternary lattice length-cutoff verifier
+# Reference timings measured on Python 3.11.9 (Windows, single core, ~101 MiB peak WS).
+
+=== python -I -B check.py --quick ===
+Stage: quick_example (U2 + V3 at threshold 23)
+  Coordinate convention: (a, b, c | w, v, u) = a x^2 + b y^2 + c z^2 + w xy + v xz + u yz
+  Gram off-diagonal entries are halved (G_12 = w/2, G_13 = v/2, G_23 = u/2).
+  f = (6, 7, 9, 2, 1, 4)   successive squared minima = (6, 7, 9)   box = [1, 1, 1]
+  g = (6, 7, 9, 1, 4, -1)   successive squared minima = (6, 7, 9)   box = [2, 1, 1]
+  Covolume check: 4*det(G_f) = 1381, 4*det(G_g) = 1381, det(G) = 1381/4 (covolume = sqrt(1381/4))
+  Cutoffs: K = a+b+c = 22, J = c+2b = 23, 3c = 27
+  Complete spectrum through 23 (signed counts = 2 * lines, doubled once):
+    squared_length | f_signed (lines) | g_signed (lines) | status
+                 6 |        2 (    1) |        2 (    1) | EQUAL
+                 7 |        2 (    1) |        2 (    1) | EQUAL
+                 9 |        2 (    1) |        2 (    1) | EQUAL
+                11 |        2 (    1) |        2 (    1) | EQUAL
+                12 |        2 (    1) |        2 (    1) | EQUAL
+                14 |        2 (    1) |        2 (    1) | EQUAL
+                15 |        2 (    1) |        2 (    1) | EQUAL
+                16 |        2 (    1) |        2 (    1) | EQUAL
+                17 |        2 (    1) |        2 (    1) | EQUAL
+                19 |        2 (    1) |        2 (    1) | EQUAL
+                20 |        2 (    1) |        2 (    1) | EQUAL
+                23 |        2 (    1) |        0 (    0) | DIFFER
+  Below 23 (open < 23):      AGREE on all 11 lengths (22 signed vectors, 11 lines)
+  Through 23 (closed <= 23): DIFFER at 23 (f: 2 signed / 1 line, g: 0 signed / 0 lines)
+  Note: below J = 23 leaves this pair matching; through J = 23 separates it.
+        Because it is only two classes, it does not contradict the at-most-two result at K = 22 <= J.
+  LIMITATIONS (--quick):
+    Checks only one explicit equal-covolume pair through 23.
+    Does NOT reconstruct the 11 starting cones, traverse the search tree,
+    verify the 7 J-exceptions or 11 cycle leaves, run the K joins,
+    check volume faces or coefficient regions, or verify the infinite families.
+    Run `python -I -B check.py` (no --quick) for the full exact verification.
+
+=== python -I -B check.py ===
+[1/8] independent_starts: 11 cones, 643 primitive rays, facet/ridge & PD/PSD certified (~1.1s)
+[2/8] tree_regenerated: roots match independent starts; input-binding sha256=af72b53b761bac21... (note: digest binds identical input across stages; it is NOT a correctness proof) (~44s)
+[3/8] tree_verify_closed_K (lines=ON, bound=af72b53b761b): nodes=14404 branches=9861 iso=4532 cycle=11 links=22583 ordinary_regions=128 cycle_regions=7 (~8.3s)
+[4/8] tree_verify_open_K (lines=ON, bound=af72b53b761b): ordinary_identified=1016 ordinary_regions=170 cycle_regions=7 (~8.4s)
+[5/8] j_frontier_and_cycles: direct=9854 exceptions=7 total_branches=9861 cycle_leaves=11 (~0.04s)
+[6/8] basis_and_orientation_joins: bases=3480 (det+1:1740, det-1:1740) | closed={'sides': 270, 'faces': 1440, 'comparisons': 388800, 'hits': 2488, 'map': 908, 'identity': 1580} | open={'sides': 354, 'faces': 2072, 'comparisons': 733488, 'hits': 3650, 'identity': 2342, 'map': 1308} (~16s)
+[7/8] volume_faces_and_coefficients: vol_faces=31 (iso=20, noniso=11, distinct_sets=7) vertices={'two': 1, 'one': 3, 'volume': 2, 'three': 10} cells_one/three=250/250 cycle_tight_three=4 (~0.02s)
+[8/8] literal_examples_and_linear_rules: cases=3 pencils=3 exceptions=2 cycle_witnesses=4 triples=3 cycle_grid=5242 quick_23_lines=[1, 0] (~0.45s)
+PASS full (~78s, Python 3.11.9, stdlib only, no files written)
+SCOPE NOTE: finite computation verified; analytic reduction, omission bounds, and infinite-family proofs still require human reading.
+
+=== python -I -B check.py --damage ===
+Stage: damage_controls (in-memory only; zero files written)
+  [1] Coherent W>=w -> W=w in mode-2 generator & roots: REJECTED (4/4 mode-2 cones rejected; resealed sha 70d85e3e4839...)
+  [2] Coherent deletion of cycle leaf 205 (reindexed + stats adjusted): REJECTED (KeyError)
+  [3] Below-root mutations (7 cases): all REJECTED (flipped_tree_sign, missing_branch_link, missing_root_ray, mutated_branch_profile, mutated_cycle_ray, singular_isometry_map, swapped_P_and_M)
+  [4] Orientation losses in join: drop_side_1=REJECTED (sides 135 vs 270), drop_det_-1_hits=1556 vs 2488 (accepted_by_counts=False), asymmetric_weakened_cutoff=DETECTED_MISSING_SIDE
+  [5] Inclusive endpoints: open vs closed K loses 42 ordinary regions; weakened a/2+b+c exposes 3 triples; U2+V3 below_23=True through_23=False
+  [6] Weakened unimodularity predicate: det=2 accepted_by_weak=True rejected_by_strict=True
+PASS damage_controls (all live negative controls behaved as documented)
+(~59s, ~67 MiB peak WS)

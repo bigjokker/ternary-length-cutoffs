@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "Please cite the paper below when using its results or its checker."
+title: "Sharp length cutoffs for ternary lattices"
+type: software
+authors:
+  - name: "bigjokker"
+version: "1.0.0"
+date-released: "2026-12-25"
+license:
+  - MIT
+  - CC-BY-4.0
+abstract: "For a positive definite real lattice of rank three, we study how a finite list of squared vector lengths with multiplicities determines the lattice. We give sharpness families for the squared cutoffs 7c/2 with unknown covolume and 3c with known covolume, where c is the third squared minimum. We classify the ambiguities for shorter lists, including the equal-covolume cases strictly below the sum of the three squared minima. The reader regenerates the finite certificate using the Python standard library. The code is under MIT and the paper and documentation under CC BY 4.0."
+keywords:
+  - "ternary quadratic forms"
+  - "lattices"
+  - "theta series"
+  - "length spectrum"
+  - "successive minima"
+  - "computer-assisted proof"
+preferred-citation:
+  type: unpublished
+  authors:
+    - name: "bigjokker"
+  title: "Sharp length cutoffs for ternary lattices"
+  year: 2026
+  version: "1.0.0"
+  notes: "Research preprint with an exact verification program, 25 December 2026."

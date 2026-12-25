@@ -1,5 +1,7 @@
 # Sharp length cutoffs for ternary lattices
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25620598.svg)](https://doi.org/10.5281/zenodo.25620598)
+
 **bigjokker · Computer-assisted research preprint · Version 1.0.0 · 25 December 2026**
 
 [Read the paper](paper.pdf) · [Check the results](VERIFY.md) · [TeX source](paper.tex) · [Cite this edition](CITATION.cff)
